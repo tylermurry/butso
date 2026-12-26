@@ -1,0 +1,111 @@
+import { test, expect, type Page } from "@playwright/test";
+async function begin(p: Page, n: number, reduced = true) {
+  await p.goto("./");
+  if (reduced) {
+    await p.getByLabel("Settings").click();
+    await p.getByText("Reduced motion").click();
+    await p.getByText("Done").click();
+  }
+  await p.getByText("Play", { exact: true }).click();
+  await p.getByText("Skip").click();
+  await p.getByText(String(n), { exact: true }).click();
+  await p.getByText("Deal cards").click();
+  await p.getByText("Swap").first().click();
+  await p.getByText("Start the story").click();
+}
+async function roll(p: Page) {
+  await p.getByText("Roll", { exact: true }).click();
+  await expect(p.getByText("Rolling…")).toHaveCount(0, { timeout: 9000 });
+}
+test("3D roll, undo, resume", async ({ page: p }) => {
+  await begin(p, 3, false);
+  await p.keyboard.press("Space");
+  await expect(p.locator("canvas")).toBeVisible();
+  await expect(p.locator(".label")).toHaveCount(5, { timeout: 8500 });
+  const faces = await p.locator(".label").allTextContents();
+  await p.locator(".die").first().click();
+  await p.getByLabel("Undo").click();
+  expect(await p.locator(".label").allTextContents()).toEqual(faces);
+  await p.reload();
+  await p.getByText("Keep going").click();
+  expect(await p.locator(".label").allTextContents()).toEqual(faces);
+});
+for (const n of [2, 6])
+  test(n + " players at seven sizes", async ({ page: p }, info) => {
+    await begin(p, n);
+    await roll(p);
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+      [820, 1180],
+      [1280, 720],
+      [1920, 1080],
+      [3840, 2160],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.waitForTimeout(340);
+      await expect(p.locator(".die")).toHaveCount(n + 2);
+      await expect(p.locator(".card")).toHaveCount(3);
+      const boxes = await p
+        .locator(".die,.card,.action")
+        .evaluateAll((list) =>
+          list.map((el) => el.getBoundingClientRect().toJSON()),
+        );
+      for (const [i, b] of boxes.entries()) {
+        expect(
+          b.left >= 0 && b.top >= 0 && b.right <= width && b.bottom <= height,
+        ).toBeTruthy();
+        for (const c of boxes.slice(i + 1))
+          expect(
+            b.left >= c.right ||
+              b.right <= c.left ||
+              b.top >= c.bottom ||
+              b.bottom <= c.top,
+          ).toBeTruthy();
+      }
+      expect(
+        await p.evaluate(() => document.documentElement.scrollHeight),
+      ).toBe(height);
+      await p.screenshot({ path: info.outputPath(width + ".jpg") });
+    }
+  });
+test("offline story, locked Ending, retell and shelf", async ({
+  page: p,
+  context,
+}) => {
+  await begin(p, 2);
+  await p.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await p.reload();
+  await context.setOffline(true);
+  await p.reload();
+  await p.getByText("Keep going").click();
+  for (let i = 0; i < 5; i++) {
+    if (i % 2 === 0) await roll(p);
+    if (i) await roll(p);
+    await p.locator(".die").first().click();
+    if (!i) {
+      await p.locator(".ending").click();
+      await expect(p.getByText("Clear both Moments first.")).toBeVisible();
+      await p.getByLabel("Close").click();
+    }
+    if (i % 2 === 0) {
+      await p
+        .locator("aside button")
+        .nth(i / 2)
+        .click();
+      await p.getByText("Yes").click();
+    }
+    if (i < 4) await p.getByText("Done").click();
+  }
+  await p.keyboard.press("ArrowRight");
+  await p.getByText("Finish retelling").click();
+  await p.getByLabel("Story title").fill("Night train");
+  await p.getByText("Save", { exact: true }).click();
+  await p.getByText("Home").click();
+  await p.getByText("Our stories").click();
+  await p.getByText("Night train").click();
+  await expect(p.getByText(/Night train · 1/)).toBeVisible();
+});
