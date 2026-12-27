@@ -130,3 +130,34 @@ for (const [width, height] of [
     }
   });
 }
+test("share Dot rules and give Dot the last seat", async ({ page: p }) => {
+  await p.addInitScript(() =>
+    Object.defineProperty(navigator, "share", {
+      value: async ({ text }: { text: string }) => {
+        document.body.dataset.shared = text;
+      },
+    }),
+  );
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.goto("./");
+  await btn(p, "Play").click();
+  await btn(p, "2").click();
+  await p.getByLabel("Turn timer").selectOption("45");
+  await p.getByLabel("Include Dot as the last player").check();
+  await btn(p, "Invite Dot").click();
+  await btn(p, "Share invitation").click();
+  const shared = await p.locator("body").getAttribute("data-shared");
+  expect(shared).toContain("player 2 of 2");
+  expect(shared).toContain("45 seconds");
+  expect(shared).toContain("Stay completely silent");
+  expect(shared).toContain("share our screen");
+  expect(shared).toContain("five big pictures in the tray");
+  await btn(p, "Back to setup").click();
+  await btn(p, "Start the story").click();
+  await roll(p);
+  await p.locator(".die").first().click();
+  await btn(p, "Done").click();
+  await expect(p.locator(".player")).toHaveText("Dot’s turn");
+  await roll(p);
+  await expect(p.locator(".hint")).toContainText("Dot, your turn");
+});

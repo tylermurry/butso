@@ -862,11 +862,9 @@ footer {
   }
 }
 .table {
-  grid-template: "head" auto "tray" minmax(0, 1fr) "action" clamp(
-      88px,
-      13dvh,
-      165px
-    ) "row" auto / minmax(0, 1fr);
+  grid-template:
+    "head" auto "tray" minmax(0, 1fr) "action" clamp(88px, 13dvh, 165px)
+    "row" auto / minmax(0, 1fr);
 }
 header {
   display: grid;
@@ -1040,10 +1038,9 @@ footer {
 }
 @media (max-height: 499px) {
   .table {
-    grid-template: "head head" 48px "tray action" minmax(
-        0,
-        1fr
-      ) "row row" 46px / minmax(0, 1fr) 31%;
+    grid-template:
+      "head head" 48px "tray action" minmax(0, 1fr)
+      "row row" 46px / minmax(0, 1fr) 31%;
   }
   .prompt {
     padding: 0;
@@ -1080,4 +1077,16 @@ footer {
   .player {
     font-size: 23px;
   }
+}
+.invitation {
+  width: 100%;
+  height: clamp(100px, 29dvh, 18rem);
+  resize: vertical;
+  background: #fffaf0;
+  color: var(--ink);
+  border: 2px solid #bd8656;
+  border-radius: 0.75rem;
+  padding: 0.85rem;
+  font: inherit;
+  line-height: 1.4;
 }

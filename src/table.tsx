@@ -98,6 +98,7 @@ export function Table({
   setTurn,
   done,
   players,
+  dot,
   menu,
   paused,
 }: {
@@ -106,6 +107,7 @@ export function Table({
   setTurn: (v?: Turn) => void;
   done: (t: Turn) => void;
   players: string[];
+  dot: boolean;
   menu: () => void;
   paused: boolean;
 }) {
@@ -487,7 +489,9 @@ export function Table({
                         ? "But then…"
                         : "Once there was…"}
                   </strong>
-                  {turn.instruction}
+                  {dot && player === players.length - 1
+                    ? "Say “Dot, your turn.” Tap the pictures Dot uses, then Done."
+                    : turn.instruction}
                 </div>
                 <div className="tools">
                   <button

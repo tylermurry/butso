@@ -1,3 +1,4 @@
+import { DotInvite } from "./DotInvite";
 import { Logo } from "./Logo";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -95,6 +96,7 @@ function Dialog({
 function App() {
   const [page, go] = useState("home"),
     [modal, show] = useState(""),
+    [dot, includeDot] = useState(false),
     [count, setCount] = useState(3),
     [names, setNames] = useState<string[]>([]),
     [expanded, expand] = useState(false),
@@ -109,6 +111,7 @@ function App() {
   }
   function home() {
     setRow([]);
+    includeDot(false);
     setTurn(undefined);
     go("home");
     close();
@@ -308,7 +311,7 @@ function App() {
             </button>
             {expanded && (
               <div className="names">
-                {colors.slice(0, count).map((c, i) => (
+                {colors.slice(0, dot ? count - 1 : count).map((c, i) => (
                   <label key={c}>
                     <i style={{ background: paint[i] }} />
                     <input
@@ -326,7 +329,16 @@ function App() {
                 ))}
               </div>
             )}
+            <label>
+              Include Dot as the last player
+              <input
+                type="checkbox"
+                checked={dot}
+                onChange={(e) => includeDot(e.target.checked)}
+              />
+            </label>
             {timer}
+            {dot && <button onClick={() => show("invite")}>Invite Dot</button>}
             {settings.shake && "DeviceMotionEvent" in window && (
               <small>Shake your phone to roll the dice.</small>
             )}
@@ -335,7 +347,11 @@ function App() {
               onClick={() => {
                 ask();
                 launch(
-                  colors.slice(0, count).map((c, i) => names[i]?.trim() || c),
+                  colors
+                    .slice(0, count)
+                    .map((c, i) =>
+                      dot && i === count - 1 ? "Dot" : names[i]?.trim() || c,
+                    ),
                 );
               }}
             >
@@ -347,7 +363,7 @@ function App() {
 
       {table && (
         <Table
-          {...{ row, turn, players, setTurn }}
+          {...{ row, turn, players, setTurn, dot }}
           done={(t) => setRow([...row, t])}
           paused={!!modal}
           menu={() => show("menu")}
@@ -417,6 +433,9 @@ function App() {
       )}
       {modal && (
         <Dialog close={close}>
+          {modal === "invite" && (
+            <DotInvite count={count} seconds={settings.seconds} close={close} />
+          )}
           {modal === "help" && (
             <>
               <h2>How to play</h2>
