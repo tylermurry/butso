@@ -4,7 +4,7 @@ async function begin(p: Page, n: number, reduced = true) {
   if (reduced) {
     await p.getByLabel("Settings").click();
     await p.getByText("Reduced motion").click();
-    await p.getByText("Done").click();
+    await p.getByRole("button", { name: "Done", exact: true }).click();
   }
   await p.getByText("Play", { exact: true }).click();
   await p.getByText("Skip").click();
@@ -12,6 +12,11 @@ async function begin(p: Page, n: number, reduced = true) {
   await p.getByText("Deal cards").click();
   await p.getByText("Swap").first().click();
   await p.getByText("Start the story").click();
+  await expect(p.locator(".tray .painting")).toHaveCount(0);
+  await expect(
+    p.getByRole("button", { name: "Roll", exact: true }),
+  ).toHaveCount(1);
+  await expect(p.locator(".tray .roll-start")).toBeVisible();
 }
 async function roll(p: Page) {
   await p.getByText("Roll", { exact: true }).click();
@@ -96,15 +101,16 @@ test("offline story, locked Ending, retell and shelf", async ({
         .locator("aside button")
         .nth(i / 2)
         .click();
-      await p.getByText("Yes").click();
+      await p.getByRole("button", { name: "Yes", exact: true }).click();
     }
-    if (i < 4) await p.getByText("Done").click();
+    if (i < 4)
+      await p.getByRole("button", { name: "Done", exact: true }).click();
   }
   await p.keyboard.press("ArrowRight");
   await p.getByText("Finish retelling").click();
   await p.getByLabel("Story title").fill("Night train");
   await p.getByText("Save", { exact: true }).click();
-  await p.getByText("Home").click();
+  await p.getByText("Home", { exact: true }).click();
   await p.getByText("Our stories").click();
   await p.getByText("Night train").click();
   await expect(p.getByText(/Night train · 1/)).toBeVisible();
@@ -116,7 +122,7 @@ test("Butso travels from the reveal to the prompt and stays with the turn", asyn
   await begin(p, 6, false);
   await roll(p);
   await p.locator(".die").first().click();
-  await p.getByText("Done").click();
+  await p.getByRole("button", { name: "Done", exact: true }).click();
   await roll(p);
   const anchor = p.locator(".docked");
   await expect(anchor).toBeVisible();
@@ -134,7 +140,7 @@ test("Butso travels from the reveal to the prompt and stays with the turn", asyn
   await p.reload();
   await p.getByText("Keep going").click();
   await expect(anchor).toHaveText(word);
-  await p.getByText("Done").click();
+  await p.getByRole("button", { name: "Done", exact: true }).click();
   await expect(anchor).toHaveCount(0);
 });
 
@@ -146,8 +152,10 @@ test("Butso shares the tray with eight illustrated dice", async ({
   for (let i = 0; i < 6; i++) {
     if (i) await roll(p);
     await p.locator(".die").first().click();
-    await p.getByText("Done").click();
+    await p.getByRole("button", { name: "Done", exact: true }).click();
   }
+  await expect(p.locator(".tray .painting")).toHaveCount(0);
+  await expect(p.locator(".tray .roll-start")).toBeVisible();
   await roll(p);
   await roll(p);
   await expect(p.locator(".die .painting")).toHaveCount(8);
@@ -192,7 +200,7 @@ test("a used die travels to its story position while the others move into reserv
   const id = await pick.locator(".tile").getAttribute("data-piece");
   await pick.click();
   await p.waitForTimeout(400);
-  await p.getByText("Done").click();
+  await p.getByRole("button", { name: "Done", exact: true }).click();
   await expect(p.locator('.in-flight[data-piece="' + id + '"]')).toHaveCount(
     1,
     { timeout: 500 },

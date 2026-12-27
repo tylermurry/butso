@@ -131,6 +131,7 @@ export function Table({
     control = useRef<Throw | undefined>(undefined);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const ended = g.phase === "finale";
+  const roundRoll = g.phase === "roundRoll";
   const but = g.phase === "butsoRoll",
     can = but || g.phase === "roundRoll",
     tell = g.phase === "tell",
@@ -371,6 +372,11 @@ export function Table({
           if (pointer.current) release();
         }}
       >
+        {roundRoll && !rolling && (
+          <button className="gold roll-start" onClick={() => start()}>
+            Roll
+          </button>
+        )}
         {rolling && !simple && (
           <div className="canvas" style={{ width: w, height: h }}>
             <Guard fail={() => finish([])}>
@@ -399,6 +405,7 @@ export function Table({
           </div>
         )}
         {!but &&
+          (!roundRoll || rolling) &&
           g.tray.map((d, i) => {
             const [x, y, s, dx] = positions[i],
               id = g.results[i] ?? d * 6 + 4,
@@ -420,6 +427,22 @@ export function Table({
                   1.13
               : x;
             const top = tell ? (chosen ? -h * 0.135 : h * 0.34) : y;
+            // Carry the final physics coordinates into the next reserve animation.
+            if (roundRoll && (!simple || prefs.reduced))
+              return (
+                <span
+                  key={d}
+                  aria-hidden="true"
+                  data-piece={d}
+                  className="landing"
+                  style={{
+                    left: w / 2 + x,
+                    top: h / 2 + y,
+                    width: s,
+                    height: s,
+                  }}
+                />
+              );
             return (
               <button
                 key={d}
@@ -437,8 +460,6 @@ export function Table({
                   top: h / 2 + top,
                   width,
                   height: width,
-                  rotate:
-                    can && !rolling ? ((i * 23) % 17) - 8 + "deg" : "0deg",
                 }}
                 onClick={(e) => {
                   if (!can) {
@@ -496,7 +517,7 @@ export function Table({
         )}
         {ended ? (
           <span>The end!</span>
-        ) : can ? (
+        ) : roundRoll ? null : but ? (
           <button
             className="gold"
             disabled={!!rolling || ended}

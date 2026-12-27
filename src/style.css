@@ -1265,3 +1265,34 @@ footer {
     text-overflow: ellipsis;
   }
 }
+
+.tray .roll-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  min-width: 6.2em;
+  font-size: clamp(1.75rem, min(8cqh, 10cqw), 3.3rem);
+  animation: offer-roll 0.35s ease-out both;
+  cursor: pointer;
+}
+@keyframes offer-roll {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+  75% {
+    opacity: 1;
+    scale: 1.04;
+  }
+  to {
+    scale: 1;
+  }
+}
+.landing {
+  position: absolute;
+  translate: -50% -50%;
+  visibility: hidden;
+  pointer-events: none;
+}

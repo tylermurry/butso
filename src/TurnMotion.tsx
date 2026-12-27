@@ -179,20 +179,7 @@ export class TurnMotion extends Component<Props> {
         this.cancelFlight = carry(origin.box, node);
         continue;
       }
-      if (!origin) {
-        if (g.phase === "roundRoll" && !inRow)
-          node.animate(
-            [
-              {
-                transform: "translateY(-110%) scale(.3) rotate(20deg)",
-                opacity: 0,
-              },
-              { transform: "none", opacity: 1 },
-            ],
-            { duration: 390, delay: 120, fill: "backwards", easing: ease },
-          );
-        continue;
-      }
+      if (!origin) continue;
       if (prev.game.phase === g.phase && prev.game.pick === g.pick) continue;
       // Picture physics already ends at full grid size.
       if (prev.game.phase === "roundRoll" && g.phase === "pick") continue;

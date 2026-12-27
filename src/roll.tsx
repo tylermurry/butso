@@ -96,7 +96,12 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
     const [x, y] = targets[i];
     const body = world.createRigidBody(
       R.RigidBodyDesc.dynamic()
-        .setTranslation(x / size, -y / size, 1.4 + Math.random())
+        // Picture throws start in a loose cluster around the Roll button.
+        .setTranslation(
+          (isLink ? x : x * 0.62) / size,
+          -(isLink ? y : y * 0.62) / size,
+          1.4 + Math.random(),
+        )
         .setRotation(orientation())
         .setLinearDamping(0.48)
         .setAngularDamping(1.5)
