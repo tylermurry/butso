@@ -8,29 +8,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  Menu,
-  Lock,
-  Check,
-  Dices,
-  BookOpen,
-  Star,
-  Flag,
-  Undo2,
-  Feather,
-} from "lucide-react";
-import {
-  type Action,
-  type Game,
-  seat,
-  paint,
-  reason,
-  cleared,
-  faces,
-  cards,
-  dice,
-} from "./engine";
-import { TurnMotion } from "./TurnMotion";
+
+import { Menu, Check, BookOpen, Lightbulb, X, RefreshCw } from "lucide-react";
+import { draw, settle, faces, dice, paint, type Turn } from "./engine";
+import { ideaDeck } from "./ideas";
+import { Timer } from "./Timer";
 import { picture } from "./art";
 import { prefs, knock, sound } from "./sound";
 import { motion, type Force, type Throw } from "./input";
@@ -69,60 +51,63 @@ export function Picture({ id }: { id: number }) {
     </span>
   );
 }
-export function CardTitle({ id }: { id: number }) {
-  return (
-    <strong>
-      {cards[id].kind === "ending" ? <Flag /> : <Star />}
-      {cards[id].kind}
-    </strong>
+
+function grid(w: number, h: number, labels: boolean, word: boolean) {
+  const extra = labels ? Math.min(65, Math.max(30, h * 0.105)) : 6;
+  const s = Math.max(
+    40,
+    Math.floor(Math.min((w - 42) / 3.55, (h - 42) / 2 - extra, 340)),
   );
-}
-function grid(w: number, h: number, n: number, labels: boolean) {
-  let best = 0,
-    cols = 1;
-  const extra = labels ? Math.max(38, Math.min(70, h * 0.11)) : 10;
-  for (let k = 1; k <= n; k++) {
-    // Five pictures form the same centered 3 + 2 spread across orientations.
-    if (n === 5 && k !== 3 && w >= 270 && h >= 210) continue;
-    const size = Math.min(
-      ((w - (w < 350 ? 0 : 30)) / k) * 0.84,
-      (h - (h > 310 ? 48 : 16)) / Math.ceil(n / k) - extra - 10,
-      h * 0.46,
-      w * 0.4,
-      340,
-    );
-    if (size > best) {
-      best = size;
-      cols = k;
-    }
-  }
-  const rows = Math.ceil(n / cols);
-  const s = Math.max(w >= 300 && h >= 215 ? 64 : 48, Math.round(best));
-  const dx = Math.min((w - (w < 350 ? 8 : 28)) / cols, s * 1.55),
-    dy = Math.min(h / rows, s * 1.2 + extra);
-  return Array.from({ length: n }, (_, i) => [
-    ((i % cols) - (Math.min(cols, n - Math.floor(i / cols) * cols) - 1) / 2) *
-      dx,
-    (Math.floor(i / cols) - (rows - 1) / 2) * dy -
-      (labels ? extra * (h < 260 ? 0.56 : 0.42) : 0),
-    s,
+  const dx = Math.min((w - 32) / 3, s * 1.55);
+  const dy = Math.min((h - 32) / 2, s * 1.2 + extra);
+  return [-1, 0, 1, word ? -1 : -0.5, word ? 1 : 0.5, 0].map((offset, i) => [
+    offset * dx,
+    (i < 3 ? -0.5 : 0.5) * dy - extra * 0.42,
+    i === 5 ? s * 0.83 : s,
     dx,
   ]);
 }
+function Ideas({ turn, close }: { turn: Turn; close: () => void }) {
+  const [deck] = useState(() => ideaDeck(turn));
+  const [index, next] = useState(0);
+  const idea = deck[index % deck.length];
+  return (
+    <>
+      <div className="hint" role="status" key={index}>
+        <strong>
+          {idea.ids.map((id) => faces[id].label).join(" + ")}
+          {prefs.seconds ? " · Timer paused" : ""}
+        </strong>
+        {idea.text}
+      </div>
+      <div className="tools">
+        <button className="outline" onClick={() => next(index + 1)}>
+          <RefreshCw />
+          Another
+        </button>
+        <button aria-label="Close ideas" autoFocus onClick={close}>
+          <X />
+        </button>
+      </div>
+    </>
+  );
+}
 export function Table({
-  g,
-  send,
+  row,
+  turn,
+  setTurn,
+  done,
+  players,
   menu,
-  card,
   paused,
-  undo,
 }: {
-  g: Game;
-  send: (a: Action) => void;
+  row: Turn[];
+  turn?: Turn;
+  setTurn: (v?: Turn) => void;
+  done: (t: Turn) => void;
+  players: string[];
   menu: () => void;
-  card: (id: number) => void;
   paused: boolean;
-  undo: () => void;
 }) {
   const tray = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState([300, 300]),
@@ -130,67 +115,126 @@ export function Table({
   const [rolling, setRoll] = useState<Throw>(),
     control = useRef<Throw | undefined>(undefined);
   const pointer = useRef<{ x: number; y: number } | null>(null);
-  // Persist the physics result immediately. Only the presentation waits.
-  const [hold, setHold] = useState<"pictures" | "word" | null>(null);
-  const stage = hold ?? g.phase;
-  const ended = g.phase === "finale";
-  const roundRoll = g.phase === "roundRoll";
-  const but = stage === "butsoRoll" || stage === "word",
-    can = !hold && (but || roundRoll),
-    tell = g.phase === "tell",
-    player = seat(g);
-  const [w, h] = bounds;
-  const labels = prefs.labels;
-  const positions = grid(w, h, g.tray.length, labels);
-  const dock = useRef<HTMLDivElement>(null);
-  const word = useRef<HTMLDivElement>(null);
-  const reveal = useRef<{ x: number; y: number; size: number } | null>(null);
+
+  const [ideas, show] = useState(false);
+  const [stage, phase] = useState<"hold" | "fly" | "ready" | "archive">(
+    "ready",
+  );
+  const [batch, setBatch] = useState(() => draw());
+  const [w, h] = bounds,
+    labels = prefs.labels,
+    player = row.length % players.length;
+  const ids = row.length ? [...batch, -1] : batch;
+  const can = !turn && stage === "ready",
+    hold = stage !== "ready";
+  const targets = grid(w, h, labels, !!row.length);
+  const positions = grid(w, h, labels, stage === "hold");
+  const dock = useRef<HTMLDivElement>(null),
+    word = useRef<HTMLDivElement>(null);
+  const origin = useRef<DOMRect | null>(null);
+  const footer = useRef<HTMLElement>(null);
+  const origins = useRef<DOMRect[]>([]);
   useEffect(() => {
-    if (!hold || paused || ended) return;
-    const timer = window.setTimeout(
+    if (paused || stage === "ready") return;
+    const id = setTimeout(
       () => {
-        const rect = word.current?.getBoundingClientRect();
-        if (rect)
-          reveal.current = {
-            x: rect.x + rect.width / 2,
-            y: rect.y + rect.height / 2,
-            size: rect.width,
-          };
-        setHold(null);
+        if (stage === "hold") {
+          origin.current = word.current?.getBoundingClientRect() ?? null;
+          phase("fly");
+        } else phase("ready");
       },
-      hold === "pictures" ? 2000 : 1000,
+      prefs.reduced ? 0 : stage === "hold" ? 1400 : stage === "fly" ? 520 : 540,
     );
-    return () => clearTimeout(timer);
-  }, [hold, paused, ended]);
-  // Measure the real prompt after layout, including the landscape side rail.
-  // An inverse transform keeps the result exactly over the final physics frame.
+    return () => clearTimeout(id);
+  }, [stage, paused]);
   useLayoutEffect(() => {
-    const el = dock.current;
-    const origin = reveal.current;
-    reveal.current = null;
-    if (!el || !origin || prefs.reduced || !el.animate) return;
-    const rect = el.getBoundingClientRect();
-    const dx = origin.x - rect.left - rect.width / 2;
-    const dy = origin.y - rect.top - rect.height / 2;
-    const scale = origin.size / el.offsetWidth;
-    const start =
-      "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(0deg)";
+    const el = dock.current,
+      from = origin.current;
+    origin.current = null;
+    if (!el || !from || prefs.reduced) return;
+    const to = el.getBoundingClientRect();
+    const dx = from.left - to.left + (from.width - to.width) / 2,
+      dy = from.top - to.top + (from.height - to.height) / 2;
     el.animate(
       [
-        { transform: start, offset: 0, easing: "cubic-bezier(.42,0,.2,1)" },
         {
-          transform: "translate(0,-3px) scale(1.07) rotate(-7deg)",
-          offset: 0.88,
+          transform:
+            "translate(" +
+            dx +
+            "px," +
+            dy +
+            "px) scale(" +
+            from.width / el.offsetWidth +
+            ")",
         },
-        { transform: "translate(0,0) scale(1) rotate(-4deg)" },
+        { transform: "rotate(-4deg)" },
       ],
-      { duration: 520, easing: "linear" },
+      { duration: 520, easing: "cubic-bezier(.42,0,.18,1)" },
     );
-  }, [g.link, hold]);
-
-  const ids = but ? [-1] : g.tray;
-  const size = Math.min(w * 0.41, h * 0.46, 350);
-  const targets = but ? [[0, h * 0.11, size]] : positions;
+  }, [stage]);
+  function archive() {
+    if (!turn || !turn.selected.length || hold) return;
+    origins.current = turn.selected.map((id) =>
+      tray
+        .current!.querySelector('[data-face="' + id + '"] .tile')!
+        .getBoundingClientRect(),
+    );
+    setBatch(draw(turn.pictures.map((id) => Math.floor(id / 6))));
+    sound("stamp", 0.55);
+    done(turn);
+    setTurn();
+    phase("archive");
+  }
+  useLayoutEffect(() => {
+    const bar = footer.current!;
+    bar.scrollLeft = bar.scrollWidth;
+    const from = origins.current;
+    origins.current = [];
+    if (!from.length || prefs.reduced) return;
+    bar.lastElementChild
+      ?.querySelectorAll<HTMLElement>(".tile")
+      .forEach((el, i) => {
+        const a = from[i],
+          b = el.getBoundingClientRect();
+        const copy = el.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        Object.assign(copy.style, {
+          position: "fixed",
+          top: b.y + "px",
+          left: b.x + "px",
+          width: b.width + "px",
+          zIndex: 9,
+          pointerEvents: "none",
+        });
+        document.body.append(copy);
+        el.style.visibility = "hidden";
+        const anim = copy.animate(
+          [
+            {
+              transform:
+                "translate(" +
+                (a.x - b.x + (a.width - b.width) / 2) +
+                "px," +
+                (a.y - b.y + (a.height - b.height) / 2) +
+                "px) scale(" +
+                a.width / b.width +
+                ")",
+            },
+            { transform: "none" },
+          ],
+          {
+            duration: 440,
+            delay: i * 23,
+            fill: "both",
+            easing: "cubic-bezier(.4,0,.17,1)",
+          },
+        );
+        anim.onfinish = () => {
+          copy.remove();
+          el.style.visibility = "";
+        };
+      });
+  }, [row]);
   const simple = prefs.reduced || !supported;
   useEffect(() => {
     if (!simple) void import("./roll").catch(() => {});
@@ -217,15 +261,13 @@ export function Table({
         ids.map(() => Math.floor(Math.random() * 6));
     control.current = undefined;
     setRoll(undefined);
-    if (but) {
-      sound(v[0] % 2 ? "but" : "so");
-      setHold("word");
-    } else {
-      knock(0.6);
-      // The opening turn skips the Butso, so the pictures stay available.
-      if (g.row.length) setHold("pictures");
-    }
-    send({ type: "settle", values: v });
+
+    const result = settle(ids, v);
+    if (result.link) {
+      sound(result.link.toLowerCase());
+      if (!prefs.reduced) phase("hold");
+    } else knock(0.6);
+    setTurn(result);
   }
   useEffect(() => {
     const observer = new ResizeObserver(([e]) => {
@@ -256,11 +298,22 @@ export function Table({
       release,
       () => setShake(true),
     );
-  }, [stage, paused]);
+  }, [can, paused]);
   useEffect(() => {
     if (paused || hold) return;
     function key(e: KeyboardEvent) {
-      if (e.code === "Space" && can && !e.repeat) {
+      if (ideas && e.key === "Escape") {
+        e.preventDefault();
+        show(false);
+        return;
+      }
+      if (ideas) return;
+      if (
+        e.code === "Space" &&
+        can &&
+        !e.repeat &&
+        !(e.target as Element).closest("button:not(.roll-start)")
+      ) {
         e.preventDefault();
         start();
       }
@@ -278,91 +331,36 @@ export function Table({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const instruction =
-    hold === "pictures"
-      ? "Picture dice settled"
-      : hold === "word"
-        ? g.link
-        : rolling
-          ? "Rolling…"
-          : can
-            ? shaking
-              ? but
-                ? "Shake the Butso!"
-                : "Shake to roll the dice!"
-              : but
-                ? "Roll the Butso"
-                : "Flick or tap to roll"
-            : tell
-              ? (g.link || "Once there was") + "…"
-              : (g.link ? g.link + "… " : "") + "Pick a die";
-  const selected = g.tray.indexOf(g.pick);
   return (
-    <TurnMotion game={g} stage={stage}>
+    <main className="table">
       <header>
         <button
           className="round"
           aria-label="Menu"
           onClick={menu}
-          disabled={!!rolling || ended || !!hold}
+          disabled={!!rolling || hold}
         >
           <Menu />
         </button>
-        <div aria-live="polite">
-          <h2
-            className="player"
-            key={g.round + "-" + player}
-            style={{ color: paint[player] }}
-          >
-            <span>{g.players[player]}’s turn</span>{" "}
-            <small>· Round {g.round}</small>
-          </h2>
-          <span className="sr">{instruction}</span>
-          <span className="sr">
-            {!can && g.results.map((i) => faces[i].label).join(", ")}
-          </span>
-        </div>
-        <button
-          className="round"
-          aria-label="Undo"
-          disabled={!!rolling || ended || !!hold}
-          onClick={undo}
+        <h2
+          className="player"
+          aria-live="polite"
+          key={row.length}
+          style={{ color: paint[player] }}
         >
-          <Undo2 />
-        </button>
+          {players[player]}’s turn
+        </h2>
+        <Timer
+          key={row.length + "-" + prefs.seconds}
+          seconds={prefs.seconds}
+          active={!!turn && !hold}
+          paused={paused || ideas}
+        />
       </header>
-      <aside>
-        {g.cards.map((id, i) => (
-          <button
-            key={id}
-            className={
-              "card " +
-              (i === 2 ? "ending " : "") +
-              (cleared(g).includes(id)
-                ? "cleared"
-                : !reason(g, id)
-                  ? "glow"
-                  : "")
-            }
-            onClick={() => card(id)}
-            disabled={!!rolling || ended || !!hold}
-          >
-            <CardTitle id={id} />
-            <span>{cards[id].text}</span>
-            {cleared(g).includes(id) ? (
-              <b>
-                <Check />
-              </b>
-            ) : i === 2 && cleared(g).length < 2 ? (
-              <Lock className="lock" />
-            ) : null}
-          </button>
-        ))}
-      </aside>
       <div
         ref={tray}
         data-hold={hold ?? undefined}
-        className={"tray " + (can ? "ready " : "") + (tell ? "tell" : "")}
+        className={can ? "tray ready" : "tray"}
         onPointerDown={(e) => {
           if (can && !rolling) {
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -396,7 +394,7 @@ export function Table({
           if (pointer.current) release();
         }}
       >
-        {roundRoll && !rolling && (
+        {can && !rolling && (
           <button className="gold roll-start" onClick={() => start()}>
             Roll
           </button>
@@ -410,177 +408,121 @@ export function Table({
             </Guard>
           </div>
         )}
-        {but && (
-          <div className="reserve">
-            {g.results.map((i) => (
-              <Picture key={i} id={i} />
-            ))}
-          </div>
-        )}
-        {hold === "word" ? (
+
+        {rolling && simple && <div className="rolling">Rolling…</div>}
+        {stage === "hold" && turn && (
           <div
             ref={word}
-            className={"special revealed " + g.link}
-            style={{ width: size, fontSize: size * 0.35 }}
+            className={"special revealed " + turn.link}
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: h / 2 + targets[5][1],
+              width: targets[5][2],
+              fontSize: targets[5][2] * 0.33,
+              transform: "none",
+            }}
           >
-            {g.link}
+            {turn.link}
           </div>
-        ) : (
-          but && (
-            <div
-              className={
-                "special " +
-                (rolling ? (simple ? "toss" : "launching") : "arriving")
-              }
-              style={{ width: size, fontSize: size * 0.33 }}
+        )}
+        {turn?.pictures.map((id, i) => {
+          const [x, y, s, dx] = positions[i],
+            chosen = turn.selected.includes(id);
+          return (
+            <button
+              key={id}
+              data-face={id}
+              className={"die " + (chosen ? "chosen" : "")}
+              aria-label={faces[id].label}
+              aria-pressed={chosen}
+              disabled={hold}
+              style={{ width: s, height: s, left: w / 2 + x, top: h / 2 + y }}
+              onClick={() => {
+                knock(0.35);
+                setTurn({
+                  ...turn,
+                  selected: chosen
+                    ? turn.selected.filter((n) => n !== id)
+                    : [...turn.selected, id],
+                });
+              }}
             >
-              SO<small>BUT</small>
-            </div>
-          )
-        )}
-        {!but &&
-          (!roundRoll || rolling) &&
-          g.tray.map((d, i) => {
-            const [x, y, s, dx] = positions[i],
-              id = g.results[i] ?? d * 6 + 4,
-              chosen = g.pick === d;
-            const mini = Math.min(
-              ((w - 18) / (g.tray.length - 1)) * 0.87,
-              h * 0.22,
-            );
-            const width = tell
-              ? chosen
-                ? Math.min(h * 0.5, w * 0.61)
-                : mini
-              : s;
-            const left = tell
-              ? chosen
-                ? 0
-                : (i - (i > selected ? 1 : 0) - (g.tray.length - 2) / 2) *
-                  mini *
-                  1.13
-              : x;
-            const top = tell ? (chosen ? -h * 0.135 : h * 0.34) : y;
-            // Carry the final physics coordinates into the next reserve animation.
-            if (roundRoll && (!simple || prefs.reduced))
-              return (
-                <span
-                  key={d}
-                  aria-hidden="true"
-                  data-piece={d}
-                  className="landing"
-                  style={{
-                    left: w / 2 + x,
-                    top: h / 2 + y,
-                    width: s,
-                    height: s,
-                  }}
-                />
-              );
-            return (
-              <button
-                key={d}
-                disabled={!!hold}
-                tabIndex={can ? -1 : 0}
-                className={
-                  "die " +
-                  (chosen ? "chosen " : "") +
-                  (rolling ? (simple ? "toss" : "launching") : "")
-                }
-                aria-label={
-                  can
-                    ? "Roll dice"
-                    : hold
-                      ? faces[id].label
-                      : faces[id].label + ", pick this die"
-                }
-                style={{
-                  left: w / 2 + left,
-                  top: h / 2 + top,
-                  width,
-                  height: width,
-                }}
-                onClick={(e) => {
-                  if (!can) {
-                    knock();
-                    send({ type: "pick", id: d });
-                  } else if (!e.detail) start();
-                }}
-              >
-                <Picture id={id} />
-                {!can && labels && (!tell || chosen) && (
-                  <span
-                    className="label"
-                    style={{ width: tell ? w * 0.9 : dx - 2 }}
-                  >
-                    {faces[id].label}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+              <Picture id={id} />
+              {chosen && (
+                <b>
+                  <Check />
+                </b>
+              )}
+              {labels && (
+                <span className="label" style={{ width: dx - 3 }}>
+                  {faces[id].label}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
-      <footer>
-        <BookOpen />
-        {!g.row.length
-          ? "Your story starts here"
-          : g.row.map((e) => (
-              <span className="beat" key={e.die}>
-                {e.link && <span className="story-word">{e.link}</span>}
-                <Picture id={e.face} />
-                {e.clears.length > 0 && <Star />}
-              </span>
-            ))}
-      </footer>
-      <section className="action">
-        {!hold && g.link && (
-          <div
-            ref={dock}
-            role="img"
-            aria-label={"Butso rolled " + g.link}
-            className={"special docked " + g.link}
-          >
-            {g.link}
-          </div>
-        )}
-        {tell && (
-          <span className={g.link ? "hint" : "opening"}>
-            {!g.link
-              ? "Once there was…"
-              : g.pending.length
-                ? "Card cleared!"
-                : g.cards.some((id) => !reason(g, id))
-                  ? "Tell your part. Tap a card if it happened."
-                  : "Tell your part of the story."}
-          </span>
-        )}
-        {hold ? null : ended ? (
-          <span>The end!</span>
-        ) : roundRoll ? null : but ? (
-          <button
-            className="gold"
-            disabled={!!rolling || ended || !!hold}
-            onClick={() => start()}
-          >
-            <Dices />
-            Roll
-          </button>
-        ) : tell ? (
-          <button className="gold" onClick={() => send({ type: "done" })}>
-            <Check />
-            Done
-          </button>
-        ) : (
-          <span>
-            {!g.link && <Feather />}
-            {g.link === "BUT"
-              ? "What gets in the way?"
-              : g.link
-                ? "What happens because of that?"
-                : "Once there was…"}
-          </span>
-        )}
+      <section className="prompt">
+        {turn && stage !== "hold" ? (
+          <>
+            {turn.link && (
+              <div ref={dock} className={"special docked " + turn.link}>
+                {turn.link}
+              </div>
+            )}
+            {ideas ? (
+              <Ideas
+                key={turn.selected.join()}
+                turn={turn}
+                close={() => show(false)}
+              />
+            ) : (
+              <>
+                <div className="hint" aria-live="polite">
+                  <strong>
+                    {turn.link === "AND"
+                      ? "And then…"
+                      : turn.link
+                        ? "But then…"
+                        : "Once there was…"}
+                  </strong>
+                  {turn.instruction}
+                </div>
+                <div className="tools">
+                  <button
+                    className="outline"
+                    disabled={hold}
+                    onClick={() => show(true)}
+                  >
+                    <Lightbulb />
+                    Ideas
+                  </button>
+                  <button
+                    className="gold"
+                    disabled={hold || !turn.selected.length}
+                    onClick={archive}
+                  >
+                    Done
+                    <Check />
+                  </button>
+                </div>
+              </>
+            )}
+          </>
+        ) : null}
       </section>
-    </TurnMotion>
+      <footer ref={footer} aria-label="Storyline">
+        <BookOpen />
+        {row.map((beat, i) => (
+          <div className="beat" key={i}>
+            {beat.link}
+            {beat.selected.map((id) => (
+              <Picture key={id} id={id} />
+            ))}
+          </div>
+        ))}
+      </footer>
+    </main>
   );
 }

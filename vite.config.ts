@@ -2,14 +2,14 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
-  base: "/butso/",
+  base: "/story-dice/",
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "Butso • Story Dice",
-        short_name: "Butso",
+        name: "Story Dice",
+        short_name: "Story Dice",
         theme_color: "#103532",
         background_color: "#103532",
         display: "standalone",

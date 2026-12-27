@@ -1,4 +1,5 @@
 export const prefs = {
+  seconds: 30,
   volume: 0.7,
   vibrate: true,
   labels: true,
@@ -7,6 +8,7 @@ export const prefs = {
   reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
   ...JSON.parse(localStorage.getItem("prefs") || "{}"),
 } as {
+  seconds: number,
   volume: number;
   vibrate: boolean;
   labels: boolean;
@@ -22,7 +24,7 @@ function unlock() {
   if (!ctx) {
     ctx = new AudioContext();
     for (const key of [
-      "so",
+      "and",
       "but",
       "end",
       "stamp",

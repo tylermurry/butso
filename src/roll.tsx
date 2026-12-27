@@ -31,15 +31,15 @@ async function material(id: number) {
     c.drawImage(img, col * cell, row * cell, cell, cell, 19, 19, 154, 154);
     c.globalCompositeOperation = "source-over";
   } else {
-    const so = id % 2 === 0;
-    c.fillStyle = so ? "#147771" : "#a43548";
+    const and = id % 2 === 0;
+    c.fillStyle = and ? "#147771" : "#a43548";
     c.fillRect(0, 0, 192, 192);
     c.fillStyle = "#fff2c6";
     c.font = '74px "Lilita One"';
     c.textAlign = "center";
-    c.fillText(so ? "SO" : "BUT", 96, 121, 156);
+    c.fillText(and ? "AND" : "BUT", 96, 121, 156);
     c.fillRect(56, 42, 80, 5);
-    if (so) c.fillRect(56, 147, 80, 5);
+    if (and) c.fillRect(56, 147, 80, 5);
     else for (let i = 0; i < 5; i++) c.fillRect(52 + i * 20, 144, 8, 8);
   }
   const map = new T.CanvasTexture(canvas);

@@ -1,4 +1,4 @@
-name: Publish Butso
+name: Publish Story Dice
 on:
   push:
     branches: [main]

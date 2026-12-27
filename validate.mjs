@@ -1,17 +1,14 @@
 import sharp from "sharp";
 import dice from "./src/content/dice.json" with { type: "json" };
-import cards from "./src/content/cards.json" with { type: "json" };
 import assert from "node:assert/strict";
 const faces = dice.flatMap((d) => d.faces);
 function unique(list) {
   assert.equal(new Set(list).size, list.length);
 }
 unique(dice.map((d) => d.id));
-unique(cards.map((c) => c.text));
 unique(faces.map((f) => f.label));
 
 assert(dice.every((d) => d.faces.length === 6));
-assert(cards.every((c, i) => c.text.length <= 90 && c.id === i));
 assert.equal(faces.length, 360);
 const illustrations = new Set();
 for (let i = 0; i < faces.length; i += 36) {

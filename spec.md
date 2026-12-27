@@ -1,3 +1,5 @@
+> Historical prototype specification. See README.md for the current Story Dice rules, timer, and privacy behavior.
+
 # Butso: Build Specification
 
 *Working title. "Butso" is the BUT/SO die that drives every story.*
