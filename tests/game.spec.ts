@@ -109,3 +109,75 @@ test("offline story, locked Ending, retell and shelf", async ({
   await p.getByText("Night train").click();
   await expect(p.getByText(/Night train · 1/)).toBeVisible();
 });
+
+test("Butso travels from the reveal to the prompt and stays with the turn", async ({
+  page: p,
+}) => {
+  await begin(p, 6, false);
+  await roll(p);
+  await p.locator(".die").first().click();
+  await p.getByText("Done").click();
+  await roll(p);
+  const anchor = p.locator(".docked");
+  await expect(anchor).toBeVisible();
+  const word = await anchor.innerText();
+  expect(["SO", "BUT"]).toContain(word);
+  await expect(p.locator("h2")).toContainText(word);
+  await expect
+    .poll(() => anchor.evaluate((el) => el.getAnimations().length))
+    .toBe(0);
+  await expect(p.locator(".action .docked")).toBeVisible();
+  await expect(p.locator(".action svg")).toHaveCount(0);
+  await p.locator(".die").first().click();
+  await expect(anchor).toHaveText(word);
+  await p.reload();
+  await p.getByText("Keep going").click();
+  await expect(anchor).toHaveText(word);
+  await p.getByText("Done").click();
+  await expect(anchor).toHaveCount(0);
+});
+
+test("Butso shares the tray with eight illustrated dice", async ({
+  page: p,
+}, info) => {
+  await begin(p, 6);
+  await roll(p);
+  for (let i = 0; i < 6; i++) {
+    if (i) await roll(p);
+    await p.locator(".die").first().click();
+    await p.getByText("Done").click();
+  }
+  await roll(p);
+  await roll(p);
+  await expect(p.locator(".die .painting")).toHaveCount(8);
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [844, 390],
+    [820, 1180],
+    [1280, 720],
+    [1920, 1080],
+    [3840, 2160],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await p.waitForTimeout(150);
+    const anchor = p.locator(".docked");
+    const b = (await anchor.boundingBox())!;
+    const tray = (await p.locator(".tray").boundingBox())!;
+    const action = (await p.locator(".action").boundingBox())!;
+    expect(b.x >= action.x - 3 && b.y >= action.y - 3).toBeTruthy();
+    expect(
+      b.y >= tray.y + tray.height || b.x >= tray.x + tray.width,
+    ).toBeTruthy();
+    const boxes = await p
+      .locator(".die,.label")
+      .evaluateAll((list) =>
+        list.map((el) => el.getBoundingClientRect().toJSON()),
+      );
+    for (const r of boxes) {
+      expect(r.right <= b.x || r.bottom <= b.y).toBeTruthy();
+      expect(r.bottom).toBeLessThanOrEqual(tray.y + tray.height + 1);
+    }
+    await p.screenshot({ path: info.outputPath("dock" + width + ".jpg") });
+  }
+});

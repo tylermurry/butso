@@ -3,7 +3,7 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import R from "@dimforge/rapier3d-compat";
 import { useEffect, useRef, useState } from "react";
-import pictures from "./content/pictures.json";
+import { picture, loadSheet } from "./art";
 import { knock } from "./sound";
 import { orientation, top } from "./physics";
 import type { Throw } from "./input";
@@ -24,10 +24,12 @@ async function material(id: number) {
   c.fillStyle = "#ffe9b9";
   c.fillRect(0, 0, 192, 192);
   if (id >= 0) {
-    const img = new Image();
-    img.src = pictures[id];
-    await img.decode();
-    c.drawImage(img, 28, 28, 136, 136);
+    const { src, col, row } = picture(id);
+    const img = await loadSheet(src);
+    const cell = img.naturalWidth / 6;
+    c.globalCompositeOperation = "multiply";
+    c.drawImage(img, col * cell, row * cell, cell, cell, 19, 19, 154, 154);
+    c.globalCompositeOperation = "source-over";
   } else {
     const so = id % 2 === 0;
     c.fillStyle = so ? "#147771" : "#a43548";
@@ -53,14 +55,20 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
   );
   const world = new R.World({ x: 0, y: 0, z: -43 });
   const group = new T.Group();
-  const size = Math.min(
-    ...targets.map((t) => t[2]),
-    w / 2.15,
-    h / 2.15,
-    Math.sqrt((w * h) / (ids.length * 2.55)),
-  );
-  const X = w / size / 2,
-    Y = h / size / 2;
+  // World units are die widths. Shrinking the mesh and collider together
+  // gives each throw a longer path before it meets the tray walls.
+  const isLink = ids[0] === -1;
+  const size =
+    (isLink ? 0.47 : 0.42) *
+    Math.min(
+      ...targets.map((t) => t[2]),
+      w / 2.15,
+      h / 2.15,
+      Math.sqrt((w * h) / (ids.length * 2.55)),
+    );
+  const rail = Math.min(w, h) < 350 ? 7 : 14;
+  const X = (w / 2 - rail) / size,
+    Y = (h / 2 - rail) / size;
   function wall(
     x: number,
     y: number,
@@ -111,10 +119,12 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
     group.add(mesh, shadow);
     function launch() {
       const { x, y } = control.force;
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 15 + Math.random() * 7;
       body.setLinvel(
         {
-          x: rand() * 8 + x * 0.45,
-          y: rand() * 8 + y * 0.45,
+          x: Math.cos(angle) * speed + x * 0.67,
+          y: Math.sin(angle) * speed + y * 0.67,
           z: 5 + rand() * 2,
         },
         true,
@@ -144,8 +154,11 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
   function frame(dt: number) {
     if (done || document.hidden) return;
     if (glide) {
-      glide = Math.min(1, glide + dt * 4.8);
-      const t = 1 - (1 - glide) ** 3;
+      glide = Math.min(1, glide + dt / 0.34);
+      const t = glide * glide * (3 - 2 * glide);
+      // Let the dice separate before expanding, then ease into the final size.
+      const zoom = t * t * (2 - t) + 0.09 * Math.sin(Math.PI * t) * t;
+
       cubes.forEach(({ mesh, from, rotation, shadow, face }, i) => {
         const [x, y, s] = targets[i];
         mesh.position.lerpVectors(from, new T.Vector3(x, -y, s), t);
@@ -162,7 +175,9 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
           ),
         );
         mesh.quaternion.slerpQuaternions(rotation, dest, t);
-        mesh.scale.setScalar(size + (s - size) * t);
+        mesh.scale.setScalar(size + (s - size) * zoom);
+        shadow.scale.setScalar(mesh.scale.x);
+        shadow.material.opacity = 0.3 * (1 - t);
         shadow.position.copy(mesh.position).setZ(0);
       });
       if (glide === 1) {
@@ -232,7 +247,7 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
       shadow.scale.setScalar(size);
       shadow.material.opacity = 0.16 / p.z;
     }
-    if (released && (elapsed >= 3.7 || cubes.every((c) => c.still >= 15))) {
+    if (released && (elapsed >= 3.55 || cubes.every((c) => c.still >= 15))) {
       for (const c of cubes) {
         c.from.copy(c.mesh.position);
         c.rotation.copy(c.mesh.quaternion);

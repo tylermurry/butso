@@ -256,12 +256,6 @@ nav {
     0 0.28em 0.08em #80421f,
     0 0.42em 0.5em #14090066;
 }
-.tile img {
-  display: block;
-  width: 74%;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 1px #6526082b);
-}
 @keyframes bounce {
   0% {
     transform: translateY(-32%) rotate(-42deg);
@@ -567,10 +561,9 @@ strong {
   width: 100%;
   height: 100%;
   min-height: 0;
-  grid-template: "head head" auto "cards tray" minmax(
-      0,
-      1fr
-    ) "cards action" auto "row row" auto / minmax(12rem, 24%) minmax(0, 1fr);
+  grid-template:
+    "head head" auto "cards tray" minmax(0, 1fr)
+    "cards action" auto "row row" auto / minmax(12rem, 24%) minmax(0, 1fr);
   gap: var(--gap);
   user-select: none;
 }
@@ -668,7 +661,7 @@ aside .card {
   cursor: grabbing;
 }
 .die,
-.special,
+.tray .special,
 .canvas {
   position: absolute;
   translate: -50% -50%;
@@ -725,9 +718,12 @@ aside .card {
 .chosen .label {
   font-size: 1.15em;
 }
-.special {
+.tray .special {
   top: 61%;
   left: 50%;
+  rotate: -7deg;
+}
+.special {
   aspect-ratio: 1;
   display: grid;
   align-content: center;
@@ -737,7 +733,6 @@ aside .card {
     inset 0 0 0 0.06em #f6d98c,
     0 0.1em #904528,
     0 0.18em 0.2em #03100a80;
-  rotate: -7deg;
   overflow: hidden;
 }
 .special small {
@@ -796,14 +791,6 @@ footer {
   height: 1px;
   width: 1px;
   overflow: hidden;
-}
-.toss {
-  animation: spin 0.4s infinite linear;
-}
-@keyframes spin {
-  to {
-    rotate: 360deg;
-  }
 }
 @media (max-aspect-ratio: 1/1) {
   .app:before {
@@ -889,10 +876,9 @@ footer {
     gap: 0.7rem;
   }
   .table {
-    grid-template: "head" auto "cards" clamp(86px, 16dvh, 150px) "tray" minmax(
-        0,
-        1fr
-      ) "row" auto "action" auto / minmax(0, 1fr);
+    grid-template:
+      "head" auto "cards" clamp(86px, 16dvh, 150px) "tray" minmax(0, 1fr)
+      "row" auto "action" auto / minmax(0, 1fr);
   }
   aside {
     flex-direction: row;
@@ -978,10 +964,9 @@ footer {
     padding: 0.25em 0.8em;
   }
   .table {
-    grid-template: "cards head row" auto "cards tray row" minmax(
-        0,
-        1fr
-      ) "cards tray action" auto / 24% minmax(0, 1fr) 20%;
+    grid-template:
+      "cards head row" auto "cards tray row" minmax(0, 1fr)
+      "cards tray action" auto / 24% minmax(0, 1fr) 20%;
   }
   aside {
     flex-direction: column;
@@ -1115,5 +1100,91 @@ footer {
   aside .card {
     font-size: clamp(12px, 2.5dvh, 16px);
     padding: 0.5em;
+  }
+}
+
+/* The white paper of the painted sheets picks up the warm wood underneath. */
+.painting {
+  width: 80%;
+  aspect-ratio: 1;
+  background-size: 600% 600%;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.tile {
+  isolation: isolate;
+}
+.special.docked {
+  position: relative;
+  inset: auto;
+  transform: rotate(-4deg);
+  flex: none;
+  font-size: clamp(15px, 2.62dvh, 44px);
+  width: 2.86em;
+  z-index: 3;
+  pointer-events: none;
+
+  color: #fff2c6;
+  background: #147771;
+  line-height: 1;
+  align-content: center;
+  gap: 0.16em;
+  box-shadow:
+    inset 0 0 0 0.075em #ffe7a8,
+    inset 0 0 0.3em #2309004f,
+    0 0.11em #ac7235,
+    0 0.19em #6a361d,
+    0 0.28em 0.5em #0007;
+}
+.docked.BUT {
+  background: #a43548;
+}
+.docked:before,
+.docked:after {
+  content: "";
+  height: 0.075em;
+  width: 43%;
+  justify-self: center;
+  background: currentColor;
+  border-radius: 1em;
+}
+.docked.BUT:after {
+  width: 1.33em;
+  height: 0.12em;
+  background: radial-gradient(circle, currentColor 46%, transparent 49%) 0 0 /
+    20% 100%;
+}
+@media (max-height: 499px) and (orientation: landscape) {
+  .action:has(.docked) {
+    flex-direction: column;
+    gap: 9px;
+  }
+  .action:has(.docked) .gold {
+    font-size: 1rem;
+    padding: 0.42em 0.75em;
+  }
+}
+.toss {
+  animation: scatter 0.65s ease-out both;
+}
+@keyframes scatter {
+  0% {
+    scale: 0.5;
+  }
+  28% {
+    translate: -90% -12%;
+    scale: 0.42;
+    rotate: 174deg;
+  }
+  62% {
+    translate: -12% -87%;
+    scale: 0.42;
+    rotate: 320deg;
+  }
+  100% {
+    translate: -50% -50%;
+    scale: 1;
+    rotate: 360deg;
   }
 }

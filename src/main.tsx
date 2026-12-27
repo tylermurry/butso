@@ -802,7 +802,7 @@ function App({ initial }: { initial: Data }) {
                 Done
               </button>
               <small>
-                Art by Twemoji contributors · CC BY 4.0
+                360 storybook illustrations
                 <br />
                 Sounds by Wuzzy and Kenney · CC0
               </small>

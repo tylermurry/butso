@@ -4,32 +4,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "👸",
         "label": "princess",
         "id": 0
       },
       {
-        "emoji": "🤴",
         "label": "prince",
         "id": 1
       },
       {
-        "emoji": "👑",
         "label": "crown",
         "id": 2
       },
       {
-        "emoji": "💂",
         "label": "royal guard",
         "id": 3
       },
       {
-        "emoji": "🃏",
         "label": "trickster",
         "id": 4
       },
       {
-        "emoji": "🎺",
         "label": "royal trumpet",
         "id": 5
       }
@@ -40,32 +34,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "🦸",
         "label": "superhero",
         "id": 6
       },
       {
-        "emoji": "🦹",
         "label": "supervillain",
         "id": 7
       },
       {
-        "emoji": "🥷",
         "label": "ninja",
         "id": 8
       },
       {
-        "emoji": "🕵️",
         "label": "detective",
         "id": 9
       },
       {
-        "emoji": "🧙",
         "label": "wizard",
         "id": 10
       },
       {
-        "emoji": "🧚",
         "label": "fairy",
         "id": 11
       }
@@ -76,32 +64,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "🧛",
         "label": "vampire",
         "id": 12
       },
       {
-        "emoji": "🧟",
         "label": "zombie",
         "id": 13
       },
       {
-        "emoji": "🧞",
         "label": "genie",
         "id": 14
       },
       {
-        "emoji": "👹",
         "label": "ogre",
         "id": 15
       },
       {
-        "emoji": "👻",
         "label": "ghost",
         "id": 16
       },
       {
-        "emoji": "👾",
         "label": "space monster",
         "id": 17
       }
@@ -112,32 +94,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "👩‍🚀",
         "label": "astronaut",
         "id": 18
       },
       {
-        "emoji": "👨‍🍳",
         "label": "chef",
         "id": 19
       },
       {
-        "emoji": "👩‍🚒",
         "label": "firefighter",
         "id": 20
       },
       {
-        "emoji": "👨‍🌾",
         "label": "farmer",
         "id": 21
       },
       {
-        "emoji": "👩‍🔬",
         "label": "scientist",
         "id": 22
       },
       {
-        "emoji": "👨‍🎨",
         "label": "artist",
         "id": 23
       }
@@ -148,32 +124,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "👩‍⚕️",
         "label": "doctor",
         "id": 24
       },
       {
-        "emoji": "👨‍✈️",
         "label": "pilot",
         "id": 25
       },
       {
-        "emoji": "👩‍🏫",
         "label": "teacher",
         "id": 26
       },
       {
-        "emoji": "👨‍🔧",
         "label": "mechanic",
         "id": 27
       },
       {
-        "emoji": "👩‍⚖️",
         "label": "judge",
         "id": 28
       },
       {
-        "emoji": "👷",
         "label": "builder",
         "id": 29
       }
@@ -184,32 +154,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "👵",
         "label": "grandma",
         "id": 30
       },
       {
-        "emoji": "👴",
         "label": "grandpa",
         "id": 31
       },
       {
-        "emoji": "👶",
         "label": "baby",
         "id": 32
       },
       {
-        "emoji": "🧒",
         "label": "kid",
         "id": 33
       },
       {
-        "emoji": "👭",
         "label": "sisters",
         "id": 34
       },
       {
-        "emoji": "🧔",
         "label": "bearded stranger",
         "id": 35
       }
@@ -220,32 +184,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "👽",
         "label": "alien",
         "id": 36
       },
       {
-        "emoji": "🤖",
         "label": "robot",
         "id": 37
       },
       {
-        "emoji": "🧜",
         "label": "mermaid",
         "id": 38
       },
       {
-        "emoji": "🧝",
         "label": "elf",
         "id": 39
       },
       {
-        "emoji": "🤠",
         "label": "cowboy",
         "id": 40
       },
       {
-        "emoji": "🤡",
         "label": "clown",
         "id": 41
       }
@@ -256,32 +214,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "🏄",
         "label": "surfer",
         "id": 42
       },
       {
-        "emoji": "🧗",
         "label": "climber",
         "id": 43
       },
       {
-        "emoji": "🤹",
         "label": "juggler",
         "id": 44
       },
       {
-        "emoji": "🏇",
         "label": "jockey",
         "id": 45
       },
       {
-        "emoji": "🤿",
         "label": "deep-sea diver",
         "id": 46
       },
       {
-        "emoji": "🚴",
         "label": "cyclist",
         "id": 47
       }
@@ -292,32 +244,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "🥸",
         "label": "bad disguise",
         "id": 48
       },
       {
-        "emoji": "🤫",
         "label": "secret keeper",
         "id": 49
       },
       {
-        "emoji": "👥",
         "label": "two shadows",
         "id": 50
       },
       {
-        "emoji": "👣",
         "label": "strange footprints",
         "id": 51
       },
       {
-        "emoji": "👀",
         "label": "someone watching",
         "id": 52
       },
       {
-        "emoji": "🗣️",
         "label": "mystery voice",
         "id": 53
       }
@@ -328,32 +274,26 @@
     "family": "who",
     "faces": [
       {
-        "emoji": "🎤",
         "label": "singer",
         "id": 54
       },
       {
-        "emoji": "🕺",
         "label": "dancer",
         "id": 55
       },
       {
-        "emoji": "🥁",
         "label": "drummer",
         "id": 56
       },
       {
-        "emoji": "🎻",
         "label": "violinist",
         "id": 57
       },
       {
-        "emoji": "🎬",
         "label": "movie director",
         "id": 58
       },
       {
-        "emoji": "🧑‍🤝‍🧑",
         "label": "best friends",
         "id": 59
       }
@@ -364,32 +304,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐐",
         "label": "goat",
         "id": 60
       },
       {
-        "emoji": "🐄",
         "label": "cow",
         "id": 61
       },
       {
-        "emoji": "🐖",
         "label": "pig",
         "id": 62
       },
       {
-        "emoji": "🐓",
         "label": "rooster",
         "id": 63
       },
       {
-        "emoji": "🐑",
         "label": "sheep",
         "id": 64
       },
       {
-        "emoji": "🐎",
         "label": "horse",
         "id": 65
       }
@@ -400,32 +334,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🦁",
         "label": "lion",
         "id": 66
       },
       {
-        "emoji": "🐒",
         "label": "monkey",
         "id": 67
       },
       {
-        "emoji": "🐅",
         "label": "tiger",
         "id": 68
       },
       {
-        "emoji": "🐘",
         "label": "elephant",
         "id": 69
       },
       {
-        "emoji": "🦍",
         "label": "gorilla",
         "id": 70
       },
       {
-        "emoji": "🦜",
         "label": "parrot",
         "id": 71
       }
@@ -436,32 +364,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐙",
         "label": "octopus",
         "id": 72
       },
       {
-        "emoji": "🦈",
         "label": "shark",
         "id": 73
       },
       {
-        "emoji": "🐋",
         "label": "whale",
         "id": 74
       },
       {
-        "emoji": "🐬",
         "label": "dolphin",
         "id": 75
       },
       {
-        "emoji": "🦀",
         "label": "crab",
         "id": 76
       },
       {
-        "emoji": "🐡",
         "label": "pufferfish",
         "id": 77
       }
@@ -472,32 +394,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🦉",
         "label": "owl",
         "id": 78
       },
       {
-        "emoji": "🦊",
         "label": "fox",
         "id": 79
       },
       {
-        "emoji": "🐻",
         "label": "bear",
         "id": 80
       },
       {
-        "emoji": "🦌",
         "label": "deer",
         "id": 81
       },
       {
-        "emoji": "🦔",
         "label": "hedgehog",
         "id": 82
       },
       {
-        "emoji": "🐺",
         "label": "wolf",
         "id": 83
       }
@@ -508,32 +424,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐜",
         "label": "ant",
         "id": 84
       },
       {
-        "emoji": "🐝",
         "label": "bee",
         "id": 85
       },
       {
-        "emoji": "🐞",
         "label": "ladybug",
         "id": 86
       },
       {
-        "emoji": "🦋",
         "label": "butterfly",
         "id": 87
       },
       {
-        "emoji": "🕷️",
         "label": "spider",
         "id": 88
       },
       {
-        "emoji": "🐌",
         "label": "snail",
         "id": 89
       }
@@ -544,32 +454,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐉",
         "label": "dragon",
         "id": 90
       },
       {
-        "emoji": "🦄",
         "label": "unicorn",
         "id": 91
       },
       {
-        "emoji": "🦖",
         "label": "T. rex",
         "id": 92
       },
       {
-        "emoji": "🦕",
         "label": "long-neck dinosaur",
         "id": 93
       },
       {
-        "emoji": "🐲",
         "label": "baby dragon",
         "id": 94
       },
       {
-        "emoji": "🦤",
         "label": "dodo",
         "id": 95
       }
@@ -580,32 +484,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐈",
         "label": "cat",
         "id": 96
       },
       {
-        "emoji": "🐕",
         "label": "dog",
         "id": 97
       },
       {
-        "emoji": "🐹",
         "label": "hamster",
         "id": 98
       },
       {
-        "emoji": "🐇",
         "label": "rabbit",
         "id": 99
       },
       {
-        "emoji": "🐠",
         "label": "fish",
         "id": 100
       },
       {
-        "emoji": "🐢",
         "label": "turtle",
         "id": 101
       }
@@ -616,32 +514,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🦅",
         "label": "eagle",
         "id": 102
       },
       {
-        "emoji": "🦚",
         "label": "peacock",
         "id": 103
       },
       {
-        "emoji": "🦩",
         "label": "flamingo",
         "id": 104
       },
       {
-        "emoji": "🐧",
         "label": "penguin",
         "id": 105
       },
       {
-        "emoji": "🦢",
         "label": "swan",
         "id": 106
       },
       {
-        "emoji": "🦆",
         "label": "duck",
         "id": 107
       }
@@ -652,32 +544,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🐍",
         "label": "snake",
         "id": 108
       },
       {
-        "emoji": "🐸",
         "label": "frog",
         "id": 109
       },
       {
-        "emoji": "🐊",
         "label": "crocodile",
         "id": 110
       },
       {
-        "emoji": "🦎",
         "label": "lizard",
         "id": 111
       },
       {
-        "emoji": "🦑",
         "label": "squid",
         "id": 112
       },
       {
-        "emoji": "🪱",
         "label": "worm",
         "id": 113
       }
@@ -688,32 +574,26 @@
     "family": "creature",
     "faces": [
       {
-        "emoji": "🦥",
         "label": "sloth",
         "id": 114
       },
       {
-        "emoji": "🦘",
         "label": "kangaroo",
         "id": 115
       },
       {
-        "emoji": "🦙",
         "label": "llama",
         "id": 116
       },
       {
-        "emoji": "🦨",
         "label": "skunk",
         "id": 117
       },
       {
-        "emoji": "🐼",
         "label": "panda",
         "id": 118
       },
       {
-        "emoji": "🦝",
         "label": "raccoon",
         "id": 119
       }
@@ -724,32 +604,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🏰",
         "label": "castle",
         "id": 120
       },
       {
-        "emoji": "🏛️",
         "label": "ancient palace",
         "id": 121
       },
       {
-        "emoji": "🏟️",
         "label": "stadium",
         "id": 122
       },
       {
-        "emoji": "🎪",
         "label": "circus",
         "id": 123
       },
       {
-        "emoji": "🗿",
         "label": "giant stone head",
         "id": 124
       },
       {
-        "emoji": "🎡",
         "label": "Ferris wheel",
         "id": 125
       }
@@ -760,32 +634,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🏔️",
         "label": "mountain",
         "id": 126
       },
       {
-        "emoji": "🌋",
         "label": "volcano",
         "id": 127
       },
       {
-        "emoji": "🏜️",
         "label": "desert",
         "id": 128
       },
       {
-        "emoji": "🏝️",
         "label": "tiny island",
         "id": 129
       },
       {
-        "emoji": "🌲",
         "label": "deep forest",
         "id": 130
       },
       {
-        "emoji": "🕳️",
         "label": "bottomless hole",
         "id": 131
       }
@@ -796,32 +664,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🏫",
         "label": "school",
         "id": 132
       },
       {
-        "emoji": "🏥",
         "label": "hospital",
         "id": 133
       },
       {
-        "emoji": "🏦",
         "label": "bank",
         "id": 134
       },
       {
-        "emoji": "🏪",
         "label": "corner shop",
         "id": 135
       },
       {
-        "emoji": "🏨",
         "label": "hotel",
         "id": 136
       },
       {
-        "emoji": "🏭",
         "label": "factory",
         "id": 137
       }
@@ -832,32 +694,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🛏️",
         "label": "bed",
         "id": 138
       },
       {
-        "emoji": "🚪",
         "label": "door",
         "id": 139
       },
       {
-        "emoji": "🛁",
         "label": "bathtub",
         "id": 140
       },
       {
-        "emoji": "🪟",
         "label": "window",
         "id": 141
       },
       {
-        "emoji": "🪜",
         "label": "ladder",
         "id": 142
       },
       {
-        "emoji": "🛋️",
         "label": "couch",
         "id": 143
       }
@@ -868,32 +724,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🌙",
         "label": "moon",
         "id": 144
       },
       {
-        "emoji": "☁️",
         "label": "cloud",
         "id": 145
       },
       {
-        "emoji": "🌈",
         "label": "rainbow",
         "id": 146
       },
       {
-        "emoji": "🪐",
         "label": "ringed planet",
         "id": 147
       },
       {
-        "emoji": "⭐",
         "label": "star",
         "id": 148
       },
       {
-        "emoji": "☀️",
         "label": "sun",
         "id": 149
       }
@@ -904,32 +754,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🚀",
         "label": "rocket",
         "id": 150
       },
       {
-        "emoji": "🛸",
         "label": "flying saucer",
         "id": 151
       },
       {
-        "emoji": "🛰️",
         "label": "satellite",
         "id": 152
       },
       {
-        "emoji": "☄️",
         "label": "comet",
         "id": 153
       },
       {
-        "emoji": "🌌",
         "label": "galaxy",
         "id": 154
       },
       {
-        "emoji": "🌍",
         "label": "Earth",
         "id": 155
       }
@@ -940,32 +784,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🗺️",
         "label": "map",
         "id": 156
       },
       {
-        "emoji": "🧭",
         "label": "compass",
         "id": 157
       },
       {
-        "emoji": "⛺",
         "label": "tent",
         "id": 158
       },
       {
-        "emoji": "🔦",
         "label": "flashlight",
         "id": 159
       },
       {
-        "emoji": "🎒",
         "label": "backpack",
         "id": 160
       },
       {
-        "emoji": "🔥",
         "label": "campfire",
         "id": 161
       }
@@ -976,32 +814,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "⚓",
         "label": "anchor",
         "id": 162
       },
       {
-        "emoji": "⛵",
         "label": "sailboat",
         "id": 163
       },
       {
-        "emoji": "🚢",
         "label": "ship",
         "id": 164
       },
       {
-        "emoji": "🌊",
         "label": "giant wave",
         "id": 165
       },
       {
-        "emoji": "🛶",
         "label": "canoe",
         "id": 166
       },
       {
-        "emoji": "🏖️",
         "label": "beach",
         "id": 167
       }
@@ -1012,32 +844,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🏚️",
         "label": "haunted house",
         "id": 168
       },
       {
-        "emoji": "🗝️",
         "label": "old key",
         "id": 169
       },
       {
-        "emoji": "🪞",
         "label": "mirror",
         "id": 170
       },
       {
-        "emoji": "🕸️",
         "label": "cobweb",
         "id": 171
       },
       {
-        "emoji": "🕯️",
         "label": "candle",
         "id": 172
       },
       {
-        "emoji": "📜",
         "label": "ancient scroll",
         "id": 173
       }
@@ -1048,32 +874,26 @@
     "family": "place",
     "faces": [
       {
-        "emoji": "🚂",
         "label": "train",
         "id": 174
       },
       {
-        "emoji": "🌉",
         "label": "bridge",
         "id": 175
       },
       {
-        "emoji": "🚦",
         "label": "traffic light",
         "id": 176
       },
       {
-        "emoji": "🛤️",
         "label": "train tracks",
         "id": 177
       },
       {
-        "emoji": "🚇",
         "label": "subway",
         "id": 178
       },
       {
-        "emoji": "🪧",
         "label": "mystery sign",
         "id": 179
       }
@@ -1084,32 +904,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "💎",
         "label": "diamond",
         "id": 180
       },
       {
-        "emoji": "💰",
         "label": "bag of gold",
         "id": 181
       },
       {
-        "emoji": "🏆",
         "label": "trophy",
         "id": 182
       },
       {
-        "emoji": "💍",
         "label": "ring",
         "id": 183
       },
       {
-        "emoji": "🪙",
         "label": "lucky coin",
         "id": 184
       },
       {
-        "emoji": "🏺",
         "label": "ancient vase",
         "id": 185
       }
@@ -1120,32 +934,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🥄",
         "label": "spoon",
         "id": 186
       },
       {
-        "emoji": "🍳",
         "label": "frying pan",
         "id": 187
       },
       {
-        "emoji": "🧂",
         "label": "salt",
         "id": 188
       },
       {
-        "emoji": "🫖",
         "label": "teapot",
         "id": 189
       },
       {
-        "emoji": "🥣",
         "label": "mystery soup",
         "id": 190
       },
       {
-        "emoji": "🧊",
         "label": "ice cube",
         "id": 191
       }
@@ -1156,32 +964,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🎂",
         "label": "cake",
         "id": 192
       },
       {
-        "emoji": "🍩",
         "label": "donut",
         "id": 193
       },
       {
-        "emoji": "🍦",
         "label": "ice cream",
         "id": 194
       },
       {
-        "emoji": "🍪",
         "label": "cookie",
         "id": 195
       },
       {
-        "emoji": "🍭",
         "label": "lollipop",
         "id": 196
       },
       {
-        "emoji": "🍫",
         "label": "chocolate",
         "id": 197
       }
@@ -1192,32 +994,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🍕",
         "label": "pizza",
         "id": 198
       },
       {
-        "emoji": "🌮",
         "label": "taco",
         "id": 199
       },
       {
-        "emoji": "🍔",
         "label": "burger",
         "id": 200
       },
       {
-        "emoji": "🍝",
         "label": "spaghetti",
         "id": 201
       },
       {
-        "emoji": "🌭",
         "label": "hot dog",
         "id": 202
       },
       {
-        "emoji": "🧀",
         "label": "cheese",
         "id": 203
       }
@@ -1228,32 +1024,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🍌",
         "label": "banana",
         "id": 204
       },
       {
-        "emoji": "🥦",
         "label": "broccoli",
         "id": 205
       },
       {
-        "emoji": "🍉",
         "label": "watermelon",
         "id": 206
       },
       {
-        "emoji": "🥕",
         "label": "carrot",
         "id": 207
       },
       {
-        "emoji": "🍄",
         "label": "mushroom",
         "id": 208
       },
       {
-        "emoji": "🌽",
         "label": "corn",
         "id": 209
       }
@@ -1264,32 +1054,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🚗",
         "label": "car",
         "id": 210
       },
       {
-        "emoji": "🚲",
         "label": "bicycle",
         "id": 211
       },
       {
-        "emoji": "🚁",
         "label": "helicopter",
         "id": 212
       },
       {
-        "emoji": "🛹",
         "label": "skateboard",
         "id": 213
       },
       {
-        "emoji": "🚜",
         "label": "tractor",
         "id": 214
       },
       {
-        "emoji": "🛴",
         "label": "scooter",
         "id": 215
       }
@@ -1300,32 +1084,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🚒",
         "label": "fire truck",
         "id": 216
       },
       {
-        "emoji": "🚌",
         "label": "bus",
         "id": 217
       },
       {
-        "emoji": "🏎️",
         "label": "race car",
         "id": 218
       },
       {
-        "emoji": "✈️",
         "label": "airplane",
         "id": 219
       },
       {
-        "emoji": "🚤",
         "label": "speedboat",
         "id": 220
       },
       {
-        "emoji": "🚡",
         "label": "cable car",
         "id": 221
       }
@@ -1336,32 +1114,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🔨",
         "label": "hammer",
         "id": 222
       },
       {
-        "emoji": "🪛",
         "label": "screwdriver",
         "id": 223
       },
       {
-        "emoji": "🧲",
         "label": "magnet",
         "id": 224
       },
       {
-        "emoji": "🔧",
         "label": "wrench",
         "id": 225
       },
       {
-        "emoji": "🪚",
         "label": "saw",
         "id": 226
       },
       {
-        "emoji": "🧰",
         "label": "toolbox",
         "id": 227
       }
@@ -1372,32 +1144,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "📱",
         "label": "phone",
         "id": 228
       },
       {
-        "emoji": "📷",
         "label": "camera",
         "id": 229
       },
       {
-        "emoji": "📻",
         "label": "radio",
         "id": 230
       },
       {
-        "emoji": "🔭",
         "label": "telescope",
         "id": 231
       },
       {
-        "emoji": "🎮",
         "label": "video game",
         "id": 232
       },
       {
-        "emoji": "💡",
         "label": "light bulb",
         "id": 233
       }
@@ -1408,32 +1174,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🎩",
         "label": "top hat",
         "id": 234
       },
       {
-        "emoji": "👟",
         "label": "sneaker",
         "id": 235
       },
       {
-        "emoji": "🧦",
         "label": "socks",
         "id": 236
       },
       {
-        "emoji": "🧥",
         "label": "coat",
         "id": 237
       },
       {
-        "emoji": "👓",
         "label": "glasses",
         "id": 238
       },
       {
-        "emoji": "👗",
         "label": "fancy dress",
         "id": 239
       }
@@ -1444,32 +1204,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🧸",
         "label": "teddy bear",
         "id": 240
       },
       {
-        "emoji": "🪁",
         "label": "kite",
         "id": 241
       },
       {
-        "emoji": "🪀",
         "label": "yo-yo",
         "id": 242
       },
       {
-        "emoji": "🧩",
         "label": "puzzle piece",
         "id": 243
       },
       {
-        "emoji": "🪆",
         "label": "nesting doll",
         "id": 244
       },
       {
-        "emoji": "🎯",
         "label": "bullseye",
         "id": 245
       }
@@ -1480,32 +1234,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "✉️",
         "label": "letter",
         "id": 246
       },
       {
-        "emoji": "📦",
         "label": "package",
         "id": 247
       },
       {
-        "emoji": "📖",
         "label": "book",
         "id": 248
       },
       {
-        "emoji": "📝",
         "label": "to-do list",
         "id": 249
       },
       {
-        "emoji": "🔔",
         "label": "bell",
         "id": 250
       },
       {
-        "emoji": "📞",
         "label": "telephone",
         "id": 251
       }
@@ -1516,32 +1264,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "🎈",
         "label": "balloon",
         "id": 252
       },
       {
-        "emoji": "🎁",
         "label": "present",
         "id": 253
       },
       {
-        "emoji": "🎉",
         "label": "party popper",
         "id": 254
       },
       {
-        "emoji": "🎭",
         "label": "masks",
         "id": 255
       },
       {
-        "emoji": "🪩",
         "label": "disco ball",
         "id": 256
       },
       {
-        "emoji": "🎆",
         "label": "fireworks",
         "id": 257
       }
@@ -1552,32 +1294,26 @@
     "family": "thing",
     "faces": [
       {
-        "emoji": "☂️",
         "label": "umbrella",
         "id": 258
       },
       {
-        "emoji": "🧹",
         "label": "broom",
         "id": 259
       },
       {
-        "emoji": "🪣",
         "label": "bucket",
         "id": 260
       },
       {
-        "emoji": "🧻",
         "label": "toilet paper",
         "id": 261
       },
       {
-        "emoji": "🪑",
         "label": "chair",
         "id": 262
       },
       {
-        "emoji": "🧽",
         "label": "sponge",
         "id": 263
       }
@@ -1588,32 +1324,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "🌪️",
         "label": "tornado",
         "id": 264
       },
       {
-        "emoji": "⛈️",
         "label": "thunderstorm",
         "id": 265
       },
       {
-        "emoji": "❄️",
         "label": "snow",
         "id": 266
       },
       {
-        "emoji": "🌫️",
         "label": "thick fog",
         "id": 267
       },
       {
-        "emoji": "💨",
         "label": "gust of wind",
         "id": 268
       },
       {
-        "emoji": "🌧️",
         "label": "endless rain",
         "id": 269
       }
@@ -1624,32 +1354,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "🪄",
         "label": "magic wand",
         "id": 270
       },
       {
-        "emoji": "🔮",
         "label": "crystal ball",
         "id": 271
       },
       {
-        "emoji": "🧪",
         "label": "potion",
         "id": 272
       },
       {
-        "emoji": "✨",
         "label": "sparkles",
         "id": 273
       },
       {
-        "emoji": "🍀",
         "label": "good luck",
         "id": 274
       },
       {
-        "emoji": "🌀",
         "label": "portal",
         "id": 275
       }
@@ -1660,32 +1384,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "⏰",
         "label": "alarm clock",
         "id": 276
       },
       {
-        "emoji": "⏳",
         "label": "running out of time",
         "id": 277
       },
       {
-        "emoji": "📅",
         "label": "special day",
         "id": 278
       },
       {
-        "emoji": "🕰️",
         "label": "old clock",
         "id": 279
       },
       {
-        "emoji": "🌅",
         "label": "sunrise",
         "id": 280
       },
       {
-        "emoji": "🌑",
         "label": "darkest night",
         "id": 281
       }
@@ -1696,32 +1414,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "🚨",
         "label": "alarm",
         "id": 282
       },
       {
-        "emoji": "🪤",
         "label": "trap",
         "id": 283
       },
       {
-        "emoji": "⛓️",
         "label": "chains",
         "id": 284
       },
       {
-        "emoji": "🔒",
         "label": "locked",
         "id": 285
       },
       {
-        "emoji": "🧨",
         "label": "firecracker",
         "id": 286
       },
       {
-        "emoji": "💥",
         "label": "crash",
         "id": 287
       }
@@ -1732,32 +1444,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "⚠️",
         "label": "danger",
         "id": 288
       },
       {
-        "emoji": "🛑",
         "label": "stop",
         "id": 289
       },
       {
-        "emoji": "🚧",
         "label": "road closed",
         "id": 290
       },
       {
-        "emoji": "❓",
         "label": "big question",
         "id": 291
       },
       {
-        "emoji": "🆘",
         "label": "call for help",
         "id": 292
       },
       {
-        "emoji": "❌",
         "label": "wrong answer",
         "id": 293
       }
@@ -1768,32 +1474,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "🥚",
         "label": "egg",
         "id": 294
       },
       {
-        "emoji": "🐛",
         "label": "caterpillar",
         "id": 295
       },
       {
-        "emoji": "🌱",
         "label": "sprout",
         "id": 296
       },
       {
-        "emoji": "🔄",
         "label": "swapped places",
         "id": 297
       },
       {
-        "emoji": "🪫",
         "label": "out of power",
         "id": 298
       },
       {
-        "emoji": "📈",
         "label": "growing fast",
         "id": 299
       }
@@ -1804,32 +1504,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "🎲",
         "label": "gamble",
         "id": 300
       },
       {
-        "emoji": "🎟️",
         "label": "golden ticket",
         "id": 301
       },
       {
-        "emoji": "🏁",
         "label": "finish line",
         "id": 302
       },
       {
-        "emoji": "🥇",
         "label": "first place",
         "id": 303
       },
       {
-        "emoji": "🔢",
         "label": "secret code",
         "id": 304
       },
       {
-        "emoji": "🧮",
         "label": "counting",
         "id": 305
       }
@@ -1840,32 +1534,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "💩",
         "label": "poop",
         "id": 306
       },
       {
-        "emoji": "🤧",
         "label": "giant sneeze",
         "id": 307
       },
       {
-        "emoji": "🤢",
         "label": "feeling sick",
         "id": 308
       },
       {
-        "emoji": "🦠",
         "label": "germs",
         "id": 309
       },
       {
-        "emoji": "🗑️",
         "label": "trash can",
         "id": 310
       },
       {
-        "emoji": "👃",
         "label": "weird smell",
         "id": 311
       }
@@ -1876,32 +1564,26 @@
     "family": "force",
     "faces": [
       {
-        "emoji": "📢",
         "label": "loud announcement",
         "id": 312
       },
       {
-        "emoji": "🫧",
         "label": "bubbles",
         "id": 313
       },
       {
-        "emoji": "🪨",
         "label": "falling rock",
         "id": 314
       },
       {
-        "emoji": "🧵",
         "label": "loose thread",
         "id": 315
       },
       {
-        "emoji": "🎢",
         "label": "wild ride",
         "id": 316
       },
       {
-        "emoji": "🤯",
         "label": "mind blown",
         "id": 317
       }
@@ -1912,32 +1594,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "😂",
         "label": "laughing fit",
         "id": 318
       },
       {
-        "emoji": "🥰",
         "label": "falling in love",
         "id": 319
       },
       {
-        "emoji": "😎",
         "label": "too cool",
         "id": 320
       },
       {
-        "emoji": "🤩",
         "label": "amazed",
         "id": 321
       },
       {
-        "emoji": "😌",
         "label": "relieved",
         "id": 322
       },
       {
-        "emoji": "🥳",
         "label": "celebrating",
         "id": 323
       }
@@ -1948,32 +1624,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "😭",
         "label": "crying",
         "id": 324
       },
       {
-        "emoji": "😡",
         "label": "furious",
         "id": 325
       },
       {
-        "emoji": "😱",
         "label": "terrified",
         "id": 326
       },
       {
-        "emoji": "😳",
         "label": "embarrassed",
         "id": 327
       },
       {
-        "emoji": "😤",
         "label": "stubborn",
         "id": 328
       },
       {
-        "emoji": "🥺",
         "label": "begging",
         "id": 329
       }
@@ -1984,32 +1654,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "😴",
         "label": "asleep",
         "id": 330
       },
       {
-        "emoji": "🤔",
         "label": "suspicious",
         "id": 331
       },
       {
-        "emoji": "🤪",
         "label": "silly",
         "id": 332
       },
       {
-        "emoji": "🙄",
         "label": "not impressed",
         "id": 333
       },
       {
-        "emoji": "😇",
         "label": "innocent",
         "id": 334
       },
       {
-        "emoji": "🤐",
         "label": "can't tell",
         "id": 335
       }
@@ -2020,32 +1684,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "👂",
         "label": "ear",
         "id": 336
       },
       {
-        "emoji": "👁️",
         "label": "eye",
         "id": 337
       },
       {
-        "emoji": "🦶",
         "label": "foot",
         "id": 338
       },
       {
-        "emoji": "👄",
         "label": "mouth",
         "id": 339
       },
       {
-        "emoji": "🧠",
         "label": "brain",
         "id": 340
       },
       {
-        "emoji": "🦷",
         "label": "tooth",
         "id": 341
       }
@@ -2056,32 +1714,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "🤝",
         "label": "deal",
         "id": 342
       },
       {
-        "emoji": "👋",
         "label": "goodbye",
         "id": 343
       },
       {
-        "emoji": "👏",
         "label": "applause",
         "id": 344
       },
       {
-        "emoji": "👉",
         "label": "pointing",
         "id": 345
       },
       {
-        "emoji": "🤞",
         "label": "fingers crossed",
         "id": 346
       },
       {
-        "emoji": "💪",
         "label": "super strength",
         "id": 347
       }
@@ -2092,32 +1744,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "❤️",
         "label": "love",
         "id": 348
       },
       {
-        "emoji": "💔",
         "label": "broken heart",
         "id": 349
       },
       {
-        "emoji": "💌",
         "label": "love letter",
         "id": 350
       },
       {
-        "emoji": "🕊️",
         "label": "peace",
         "id": 351
       },
       {
-        "emoji": "🤗",
         "label": "big hug",
         "id": 352
       },
       {
-        "emoji": "🎗️",
         "label": "promise",
         "id": 353
       }
@@ -2128,32 +1774,26 @@
     "family": "heart",
     "faces": [
       {
-        "emoji": "🤑",
         "label": "greedy",
         "id": 354
       },
       {
-        "emoji": "😋",
         "label": "hungry",
         "id": 355
       },
       {
-        "emoji": "🥱",
         "label": "bored",
         "id": 356
       },
       {
-        "emoji": "🤓",
         "label": "know-it-all",
         "id": 357
       },
       {
-        "emoji": "😬",
         "label": "nervous",
         "id": 358
       },
       {
-        "emoji": "🙈",
         "label": "can't look",
         "id": 359
       }

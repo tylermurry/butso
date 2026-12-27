@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -29,7 +30,7 @@ import {
   cards,
   dice,
 } from "./engine";
-import pictures from "./content/pictures.json";
+import { picture } from "./art";
 import { prefs, knock, sound } from "./sound";
 import { motion, type Force, type Throw } from "./input";
 const Roll = lazy(() => import("./roll"));
@@ -49,9 +50,18 @@ class Guard extends Component<{ children: ReactNode; fail: () => void }> {
   }
 }
 export function Picture({ id }: { id: number }) {
+  const { src, col, row } = picture(id);
   return (
     <span className={"tile " + dice[Math.floor(id / 6)].family}>
-      <img src={pictures[id]} alt={faces[id].label} draggable={false} />
+      <span
+        role="img"
+        aria-label={faces[id].label}
+        className="painting"
+        style={{
+          backgroundImage: "url(" + src + ")",
+          backgroundPosition: col * 20 + "% " + row * 20 + "%",
+        }}
+      />
     </span>
   );
 }
@@ -81,13 +91,14 @@ function grid(w: number, h: number, n: number, labels: boolean) {
     }
   }
   const rows = Math.ceil(n / cols);
-  const s = Math.max(w >= 300 && h >= 265 ? 64 : 48, Math.round(best));
+  const s = Math.max(w >= 300 && h >= 215 ? 64 : 48, Math.round(best));
   const dx = Math.min((w - (w < 350 ? 8 : 28)) / cols, s * 1.55),
     dy = Math.min(h / rows, s * 1.2 + extra);
   return Array.from({ length: n }, (_, i) => [
     ((i % cols) - (Math.min(cols, n - Math.floor(i / cols) * cols) - 1) / 2) *
       dx,
-    (Math.floor(i / cols) - (rows - 1) / 2) * dy - (labels ? extra * 0.42 : 0),
+    (Math.floor(i / cols) - (rows - 1) / 2) * dy -
+      (labels ? extra * (h < 260 ? 0.56 : 0.42) : 0),
     s,
     dx,
   ]);
@@ -121,6 +132,36 @@ export function Table({
   const [w, h] = bounds;
   const labels = prefs.labels;
   const positions = grid(w, h, g.tray.length, labels);
+  const dock = useRef<HTMLDivElement>(null);
+  const reveal = useRef<{ x: number; y: number; size: number } | null>(null);
+  // Measure the real prompt after layout, including the landscape side rail.
+  // An inverse transform keeps the result exactly over the final physics frame.
+  useLayoutEffect(() => {
+    const el = dock.current;
+    const origin = reveal.current;
+    reveal.current = null;
+    if (!el || !origin || prefs.reduced || !el.animate) return;
+    const rect = el.getBoundingClientRect();
+    const dx = origin.x - rect.left - rect.width / 2;
+    const dy = origin.y - rect.top - rect.height / 2;
+    const scale = origin.size / el.offsetWidth;
+    const start =
+      "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(0deg)";
+    const animation = el.animate(
+      [
+        { transform: start, offset: 0 },
+        { transform: start, offset: 0.24, easing: "cubic-bezier(.42,0,.2,1)" },
+        {
+          transform: "translate(0,-3px) scale(1.07) rotate(-7deg)",
+          offset: 0.88,
+        },
+        { transform: "translate(0,0) scale(1) rotate(-4deg)" },
+      ],
+      { duration: 680, easing: "linear" },
+    );
+    return () => animation.cancel();
+  }, [g.link, tell]);
+
   const ids = but ? [-1] : g.tray;
   const size = Math.min(w * 0.41, h * 0.46, 350);
   const targets = but ? [[0, h * 0.11, size]] : positions;
@@ -147,8 +188,16 @@ export function Table({
         ids.map(() => Math.floor(Math.random() * 6));
     control.current = undefined;
     setRoll(undefined);
-    if (but) sound(v[0] % 2 ? "but" : "so");
-    else knock(0.6);
+    if (but) {
+      sound(v[0] % 2 ? "but" : "so");
+      const rect = tray.current?.getBoundingClientRect();
+      if (rect)
+        reveal.current = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height * 0.61,
+          size,
+        };
+    } else knock(0.6);
     send({ type: "settle", values: v });
   }
   useEffect(() => {
@@ -408,6 +457,16 @@ export function Table({
             ))}
       </footer>
       <section className="action">
+        {g.link && (
+          <div
+            ref={dock}
+            role="img"
+            aria-label={"Butso rolled " + g.link}
+            className={"special docked " + g.link}
+          >
+            {g.link}
+          </div>
+        )}
         {tell && (
           <span className="hint">
             {g.pending.length
@@ -429,7 +488,7 @@ export function Table({
           </button>
         ) : (
           <span>
-            <Feather />
+            {!g.link && <Feather />}
             {g.link === "BUT"
               ? "What gets in the way?"
               : g.link
