@@ -1090,3 +1090,13 @@ footer {
   font: inherit;
   line-height: 1.4;
 }
+.player.dot-cue {
+  justify-self: center;
+  padding: 0.12em 0.45em;
+  background: #ffe197;
+  border-radius: 0.45em;
+  color: #152d32 !important;
+  text-shadow: none;
+  white-space: nowrap;
+  font-size: clamp(16px, min(5vw, 5.2vmin), 3rem);
+}

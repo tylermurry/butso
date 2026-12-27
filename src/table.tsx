@@ -124,8 +124,16 @@ export function Table({
   );
   const [batch, setBatch] = useState(() => draw());
   const [w, h] = bounds,
-    labels = prefs.labels,
-    player = row.length % players.length;
+    player = row.length % players.length,
+    dotTurn = dot && player === players.length - 1,
+    labels = prefs.labels || dotTurn;
+  const speak =
+    dotTurn &&
+    stage === "ready" &&
+    turn?.selected.length === 0 &&
+    !paused &&
+    !ideas;
+  const cueNumber = Math.floor(row.length / players.length) + 1;
   const ids = row.length ? [...batch, -1] : batch;
   const can = !turn && stage === "ready",
     hold = stage !== "ready";
@@ -345,12 +353,12 @@ export function Table({
           <Menu />
         </button>
         <h2
-          className="player"
+          className={speak ? "player dot-cue" : "player"}
           aria-live="polite"
           key={row.length}
           style={{ color: paint[player] }}
         >
-          {players[player]}’s turn
+          {speak ? "DOT SPEAK #" + cueNumber : players[player] + "’s turn"}
         </h2>
         <Timer
           key={row.length + "-" + prefs.seconds}
@@ -489,8 +497,8 @@ export function Table({
                         ? "But then…"
                         : "Once there was…"}
                   </strong>
-                  {dot && player === players.length - 1
-                    ? "Say “Dot, your turn.” Tap the pictures Dot uses, then Done."
+                  {dotTurn
+                    ? "Tap the pictures Dot uses, then Done."
                     : turn.instruction}
                 </div>
                 <div className="tools">

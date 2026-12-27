@@ -1,11 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 const btn = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
-async function launch(p: Page, seconds = 30, reduce = true) {
+async function launch(p: Page, seconds = 30, reduce = true, dot = false) {
   await p.emulateMedia({ reducedMotion: reduce ? "reduce" : "no-preference" });
   await p.goto("./");
   await expect(p).toHaveTitle("Story Dice");
   await btn(p, "Play").click();
+  if (dot) {
+    await btn(p, "2").click();
+    await p.getByLabel("Include Dot as the last player").check();
+  }
   await p.getByLabel("Turn timer").selectOption(String(seconds));
   await btn(p, "Start the story").click();
   await expect(p.locator(".die")).toHaveCount(0);
@@ -20,7 +24,7 @@ test("physics, pause, word flight and multi-die storyline", async ({
 }) => {
   const errors: string[] = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await launch(p, 30, false);
+  await launch(p, 30, false, true);
   await btn(p, "Roll").click();
   await expect(p.locator("canvas")).toBeAttached();
   await expect(p.locator(".die")).toHaveCount(5, { timeout: 8000 });
@@ -33,10 +37,12 @@ test("physics, pause, word flight and multi-die storyline", async ({
   await expect(p.locator("footer .tile")).toHaveCount(2);
   await btn(p, "Roll").click();
   await expect(p.locator(".revealed")).toBeVisible({ timeout: 8000 });
+  await expect(p.locator(".dot-cue")).toHaveCount(0);
   const result = await p.locator(".revealed").innerText();
   expect(["AND", "BUT"]).toContain(result);
   await expect(p.locator(".docked")).toHaveText(result);
   await expect(btn(p, "Ideas")).toBeEnabled();
+  await expect(p.locator(".dot-cue")).toHaveText("DOT SPEAK #1");
   await expect(p.getByRole("timer")).toHaveText("0:30");
   expect(errors).toEqual([]);
 });
@@ -149,6 +155,7 @@ test("share Dot rules and give Dot the last seat", async ({ page: p }) => {
   const shared = await p.locator("body").getAttribute("data-shared");
   expect(shared).toContain("player 2 of 2");
   expect(shared).toContain("45 seconds");
+  expect(shared).toContain("DOT SPEAK");
   expect(shared).toContain("Stay completely silent");
   expect(shared).toContain("share our screen");
   expect(shared).toContain("five big pictures in the tray");
@@ -159,5 +166,19 @@ test("share Dot rules and give Dot the last seat", async ({ page: p }) => {
   await btn(p, "Done").click();
   await expect(p.locator(".player")).toHaveText("Dot’s turn");
   await roll(p);
-  await expect(p.locator(".hint")).toContainText("Dot, your turn");
+  const cue = p.locator(".dot-cue");
+  await expect(cue).toHaveText("DOT SPEAK #1");
+  await btn(p, "Menu").click();
+  await expect(cue).toHaveCount(0);
+  await btn(p, "Resume").click();
+  await expect(cue).toHaveText("DOT SPEAK #1");
+  await p.locator(".die").first().click();
+  await expect(cue).toHaveCount(0);
+  await btn(p, "Done").click();
+  await roll(p);
+  await expect(cue).toHaveCount(0);
+  await p.locator(".die").first().click();
+  await btn(p, "Done").click();
+  await roll(p);
+  await expect(cue).toHaveText("DOT SPEAK #2");
 });
