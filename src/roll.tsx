@@ -76,16 +76,18 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
     dx: number,
     dy: number,
     dz: number,
+    rail = false,
   ) {
     world.createCollider(
       R.ColliderDesc.cuboid(dx, dy, dz)
         .setTranslation(x, y, z)
-        .setRestitution(0.32),
+        .setFriction(rail ? 0.06 : 0.32)
+        .setRestitution(rail ? 0.9 : 0.06),
     );
   }
   for (const side of [-1, 1]) {
-    wall((X + 0.5) * side, 0, 2, 0.5, Y, 5);
-    wall(0, (Y + 0.5) * side, 2, X, 0.5, 5);
+    wall((X + 0.5) * side, 0, 2, 0.5, Y, 5, true);
+    wall(0, (Y + 0.5) * side, 2, X, 0.5, 5, true);
   }
   wall(0, 0, -0.5, X, Y, 0.5);
   wall(0, 0, 5.5, X, Y, 0.5);
@@ -96,14 +98,14 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
       R.RigidBodyDesc.dynamic()
         .setTranslation(x / size, -y / size, 1.4 + Math.random())
         .setRotation(orientation())
-        .setLinearDamping(1.25)
+        .setLinearDamping(0.48)
         .setAngularDamping(1.5)
         .setCcdEnabled(true),
     );
     world.createCollider(
       R.ColliderDesc.roundCuboid(0.405, 0.405, 0.405, 0.095)
-        .setFriction(0.63)
-        .setRestitution(0.35),
+        .setFriction(0.21)
+        .setRestitution(0.68),
       body,
     );
     const mesh = new T.Mesh(geometry, mats[i]);
@@ -120,7 +122,7 @@ async function create({ ids, w, h, control, targets, finish }: Props) {
     function launch() {
       const { x, y } = control.force;
       const angle = Math.random() * Math.PI * 2;
-      const speed = 15 + Math.random() * 7;
+      const speed = 25 + Math.random() * 7;
       body.setLinvel(
         {
           x: Math.cos(angle) * speed + x * 0.67,

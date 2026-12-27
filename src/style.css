@@ -589,7 +589,28 @@ header small {
   color: #fff0c9;
 }
 .player {
-  font-size: 1.1em;
+  font-size: clamp(1.8rem, 5.6vmin, 3.2rem);
+  animation: turn-in 0.26s ease-out;
+  overflow-wrap: anywhere;
+}
+.player small {
+  font:
+    800 0.58em Nunito,
+    sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+header > div {
+  min-width: 0;
+}
+header .round {
+  flex: none;
+}
+@keyframes turn-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(5px);
+  }
 }
 aside {
   grid-area: cards;
@@ -667,11 +688,7 @@ aside .card {
   translate: -50% -50%;
   padding: 0;
   transition:
-    top 0.25s,
-    left 0.25s,
-    width 0.25s,
-    height 0.25s,
-    rotate 0.25s,
+    rotate 0.26s,
     transform 0.15s;
 }
 .canvas {
@@ -908,11 +925,11 @@ footer {
     font-size: 0.8em;
     letter-spacing: 0.04em;
   }
-  header h2 {
-    font-size: clamp(19px, 5.5vw, 28px);
-  }
   .player {
-    font-size: 0.88em;
+    font-size: clamp(21px, 6.4vw, 32px);
+  }
+  .player small {
+    font-size: 0.62em;
   }
   header {
     gap: 0.2em;
@@ -977,11 +994,8 @@ footer {
     gap: 0.18em;
     padding: 0.6em;
   }
-  header h2 {
-    font-size: 5dvh;
-  }
   .player {
-    font-size: 0.85rem;
+    font-size: clamp(17px, 6.5dvh, 30px);
   }
   footer {
     flex-wrap: wrap;
@@ -1186,5 +1200,68 @@ footer {
     translate: -50% -50%;
     scale: 1;
     rotate: 360deg;
+  }
+}
+
+.in-flight {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  margin: 0;
+}
+.launching {
+  pointer-events: none;
+  animation: gather 0.19s ease-in forwards;
+}
+@keyframes gather {
+  from {
+    scale: 1;
+    opacity: 1;
+  }
+  95% {
+    scale: 0.42;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+.label {
+  animation: show-label 0.38s ease-out both;
+}
+@keyframes show-label {
+  0%,
+  42% {
+    opacity: 0;
+    transform: translateY(-0.5em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.action .opening {
+  font: 400 clamp(17px, 3.3vmin, 1.7rem) var(--display);
+}
+@media (max-height: 499px) and (orientation: landscape) {
+  .action:has(.opening) {
+    flex-direction: column;
+    gap: 0.35em;
+  }
+}
+
+.tray:has(.label) .label {
+  animation-delay: 0.08s;
+}
+@media (max-width: 420px) {
+  .player small {
+    display: block;
+  }
+  .player span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }

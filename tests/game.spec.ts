@@ -122,7 +122,8 @@ test("Butso travels from the reveal to the prompt and stays with the turn", asyn
   await expect(anchor).toBeVisible();
   const word = await anchor.innerText();
   expect(["SO", "BUT"]).toContain(word);
-  await expect(p.locator("h2")).toContainText(word);
+  await expect(p.locator("h2")).toContainText("Sky’s turn");
+  await expect(p.locator("h2")).not.toContainText("Pick a die");
   await expect
     .poll(() => anchor.evaluate((el) => el.getAnimations().length))
     .toBe(0);
@@ -180,4 +181,45 @@ test("Butso shares the tray with eight illustrated dice", async ({
     }
     await p.screenshot({ path: info.outputPath("dock" + width + ".jpg") });
   }
+});
+
+test("a used die travels to its story position while the others move into reserve and spread back out", async ({
+  page: p,
+}) => {
+  await begin(p, 4, false);
+  await roll(p);
+  const pick = p.locator(".die").nth(2);
+  const id = await pick.locator(".tile").getAttribute("data-piece");
+  await pick.click();
+  await p.waitForTimeout(400);
+  await p.getByText("Done").click();
+  await expect(p.locator('.in-flight[data-piece="' + id + '"]')).toHaveCount(
+    1,
+    { timeout: 500 },
+  );
+  const motion = await p.evaluate(() =>
+    [...document.querySelectorAll(".reserve .tile,.arriving")].map(
+      (el) => el.getAnimations().length,
+    ),
+  );
+  expect(motion).toEqual([1, 1, 1, 1, 1, 1]);
+  await expect(p.locator(".in-flight")).toHaveCount(0);
+  await expect(p.locator("footer .tile")).toHaveAttribute("data-piece", id!);
+  await roll(p);
+  const spreading = await p
+    .locator(".die .tile")
+    .evaluateAll((list) => list.every((el) => el.getAnimations().length > 0));
+  expect(spreading).toBeTruthy();
+  await p.waitForTimeout(720);
+  const tiles = await p
+    .locator(".die .tile")
+    .evaluateAll((list) =>
+      list.map((el) => el.getBoundingClientRect().toJSON()),
+    );
+  expect(tiles[0].y).toEqual(tiles[2].y);
+  expect(tiles[3].y).toBeGreaterThan(tiles[2].bottom);
+  expect(tiles[3].y).toEqual(tiles[4].y);
+  expect(
+    Math.abs(tiles[3].x + tiles[4].x - tiles[0].x - tiles[2].x),
+  ).toBeLessThan(1);
 });

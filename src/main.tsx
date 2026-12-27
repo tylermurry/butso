@@ -221,7 +221,7 @@ function App({ initial }: { initial: Data }) {
         });
       name("");
       seek(0);
-      go("retell");
+      if (prefs.reduced) go("retell");
     }
   }
   function undo() {
@@ -284,6 +284,19 @@ function App({ initial }: { initial: Data }) {
     } else setup();
   }
   const table = page === "game" && g?.phase !== "deal";
+  useEffect(() => {
+    if (!table || g.phase !== "finale") return;
+    const finish = () => {
+      close();
+      go("retell");
+    };
+    const timer = setTimeout(finish, 560);
+    window.addEventListener("pointerdown", finish, { once: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown", finish);
+    };
+  }, [table, g?.phase]);
   useEffect(() => {
     if (!table || !navigator.wakeLock) return;
     let lock: WakeLockSentinel | undefined,

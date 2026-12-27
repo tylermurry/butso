@@ -30,6 +30,7 @@ import {
   cards,
   dice,
 } from "./engine";
+import { TurnMotion } from "./TurnMotion";
 import { picture } from "./art";
 import { prefs, knock, sound } from "./sound";
 import { motion, type Force, type Throw } from "./input";
@@ -52,7 +53,10 @@ class Guard extends Component<{ children: ReactNode; fail: () => void }> {
 export function Picture({ id }: { id: number }) {
   const { src, col, row } = picture(id);
   return (
-    <span className={"tile " + dice[Math.floor(id / 6)].family}>
+    <span
+      data-piece={Math.floor(id / 6)}
+      className={"tile " + dice[Math.floor(id / 6)].family}
+    >
       <span
         role="img"
         aria-label={faces[id].label}
@@ -78,6 +82,8 @@ function grid(w: number, h: number, n: number, labels: boolean) {
     cols = 1;
   const extra = labels ? Math.max(38, Math.min(70, h * 0.11)) : 10;
   for (let k = 1; k <= n; k++) {
+    // Five pictures form the same centered 3 + 2 spread across orientations.
+    if (n === 5 && k !== 3 && w >= 270 && h >= 210) continue;
     const size = Math.min(
       ((w - (w < 350 ? 0 : 30)) / k) * 0.84,
       (h - (h > 310 ? 48 : 16)) / Math.ceil(n / k) - extra - 10,
@@ -118,13 +124,13 @@ export function Table({
   paused: boolean;
   undo: () => void;
 }) {
-  const tray = useRef<HTMLDivElement>(null),
-    strip = useRef<HTMLDivElement>(null);
+  const tray = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState([300, 300]),
     [shaking, setShake] = useState(false);
   const [rolling, setRoll] = useState<Throw>(),
     control = useRef<Throw | undefined>(undefined);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  const ended = g.phase === "finale";
   const but = g.phase === "butsoRoll",
     can = but || g.phase === "roundRoll",
     tell = g.phase === "tell",
@@ -147,7 +153,7 @@ export function Table({
     const scale = origin.size / el.offsetWidth;
     const start =
       "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(0deg)";
-    const animation = el.animate(
+    el.animate(
       [
         { transform: start, offset: 0 },
         { transform: start, offset: 0.24, easing: "cubic-bezier(.42,0,.2,1)" },
@@ -159,13 +165,15 @@ export function Table({
       ],
       { duration: 680, easing: "linear" },
     );
-    return () => animation.cancel();
-  }, [g.link, tell]);
+  }, [g.link]);
 
   const ids = but ? [-1] : g.tray;
   const size = Math.min(w * 0.41, h * 0.46, 350);
   const targets = but ? [[0, h * 0.11, size]] : positions;
   const simple = prefs.reduced || !supported;
+  useEffect(() => {
+    if (!simple) void import("./roll").catch(() => {});
+  }, [simple]);
   function start(force: Force = { x: 0, y: 0 }, held = false) {
     if (!can || paused) return;
     if (control.current) {
@@ -208,9 +216,7 @@ export function Table({
     observer.observe(tray.current!);
     return () => observer.disconnect();
   }, [rolling]);
-  useEffect(() => {
-    if (strip.current) strip.current.scrollLeft = strip.current.scrollWidth;
-  }, [g.row.length]);
+
   useEffect(() => {
     if (!rolling) return;
     let time = 0;
@@ -268,21 +274,26 @@ export function Table({
         : (g.link ? g.link + "… " : "") + "Pick a die";
   const selected = g.tray.indexOf(g.pick);
   return (
-    <main className="table">
+    <TurnMotion game={g}>
       <header>
         <button
           className="round"
           aria-label="Menu"
           onClick={menu}
-          disabled={!!rolling}
+          disabled={!!rolling || ended}
         >
           <Menu />
         </button>
         <div aria-live="polite">
-          <div className="player" style={{ color: paint[player] }}>
-            {g.players[player]}’s turn <small>· Round {g.round}</small>
-          </div>
-          <h2>{instruction}</h2>
+          <h2
+            className="player"
+            key={g.round + "-" + player}
+            style={{ color: paint[player] }}
+          >
+            <span>{g.players[player]}’s turn</span>{" "}
+            <small>· Round {g.round}</small>
+          </h2>
+          <span className="sr">{instruction}</span>
           <span className="sr">
             {!can && g.results.map((i) => faces[i].label).join(", ")}
           </span>
@@ -290,7 +301,7 @@ export function Table({
         <button
           className="round"
           aria-label="Undo"
-          disabled={!!rolling}
+          disabled={!!rolling || ended}
           onClick={undo}
         >
           <Undo2 />
@@ -310,7 +321,7 @@ export function Table({
                   : "")
             }
             onClick={() => card(id)}
-            disabled={!!rolling}
+            disabled={!!rolling || ended}
           >
             <CardTitle id={id} />
             <span>{cards[id].text}</span>
@@ -376,16 +387,18 @@ export function Table({
             ))}
           </div>
         )}
-        {but && (!rolling || simple) && (
+        {but && (
           <div
-            className={"special " + (rolling ? "toss" : "")}
+            className={
+              "special " +
+              (rolling ? (simple ? "toss" : "launching") : "arriving")
+            }
             style={{ width: size, fontSize: size * 0.33 }}
           >
             SO<small>BUT</small>
           </div>
         )}
         {!but &&
-          (!rolling || simple) &&
           g.tray.map((d, i) => {
             const [x, y, s, dx] = positions[i],
               id = g.results[i] ?? d * 6 + 4,
@@ -412,7 +425,9 @@ export function Table({
                 key={d}
                 tabIndex={can ? -1 : 0}
                 className={
-                  "die " + (chosen ? "chosen " : "") + (rolling ? "toss" : "")
+                  "die " +
+                  (chosen ? "chosen " : "") +
+                  (rolling ? (simple ? "toss" : "launching") : "")
                 }
                 aria-label={
                   can ? "Roll dice" : faces[id].label + ", pick this die"
@@ -422,7 +437,8 @@ export function Table({
                   top: h / 2 + top,
                   width,
                   height: width,
-                  rotate: can ? ((i * 23) % 17) - 8 + "deg" : "0deg",
+                  rotate:
+                    can && !rolling ? ((i * 23) % 17) - 8 + "deg" : "0deg",
                 }}
                 onClick={(e) => {
                   if (!can) {
@@ -444,13 +460,13 @@ export function Table({
             );
           })}
       </div>
-      <footer ref={strip}>
+      <footer>
         <BookOpen />
         {!g.row.length
           ? "Your story starts here"
           : g.row.map((e) => (
               <span className="beat" key={e.die}>
-                {e.link}
+                {e.link && <span className="story-word">{e.link}</span>}
                 <Picture id={e.face} />
                 {e.clears.length > 0 && <Star />}
               </span>
@@ -468,16 +484,24 @@ export function Table({
           </div>
         )}
         {tell && (
-          <span className="hint">
-            {g.pending.length
-              ? "Card cleared!"
-              : g.cards.some((id) => !reason(g, id))
-                ? "Tell your part. Tap a card if it happened."
-                : "Tell your part of the story."}
+          <span className={g.link ? "hint" : "opening"}>
+            {!g.link
+              ? "Once there was…"
+              : g.pending.length
+                ? "Card cleared!"
+                : g.cards.some((id) => !reason(g, id))
+                  ? "Tell your part. Tap a card if it happened."
+                  : "Tell your part of the story."}
           </span>
         )}
-        {can ? (
-          <button className="gold" disabled={!!rolling} onClick={() => start()}>
+        {ended ? (
+          <span>The end!</span>
+        ) : can ? (
+          <button
+            className="gold"
+            disabled={!!rolling || ended}
+            onClick={() => start()}
+          >
             <Dices />
             Roll
           </button>
@@ -493,10 +517,10 @@ export function Table({
               ? "What gets in the way?"
               : g.link
                 ? "What happens because of that?"
-                : "Who or what starts your story?"}
+                : "Once there was…"}
           </span>
         )}
       </section>
-    </main>
+    </TurnMotion>
   );
 }
