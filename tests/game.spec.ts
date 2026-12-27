@@ -21,6 +21,9 @@ async function begin(p: Page, n: number, reduced = true) {
 async function roll(p: Page) {
   await p.getByText("Roll", { exact: true }).click();
   await expect(p.getByText("Rolling…")).toHaveCount(0, { timeout: 9000 });
+  await p
+    .locator(".tray[data-hold]")
+    .waitFor({ state: "detached", timeout: 4000 });
 }
 test("3D roll, undo, resume", async ({ page: p }) => {
   await begin(p, 3, false);
@@ -230,4 +233,36 @@ test("a used die travels to its story position while the others move into reserv
   expect(
     Math.abs(tiles[3].x + tiles[4].x - tiles[0].x - tiles[2].x),
   ).toBeLessThan(1);
+});
+
+test("pictures and Butso stay readable before the next action", async ({
+  page: p,
+}) => {
+  await begin(p, 2);
+  await roll(p);
+  for (let turn = 0; turn < 2; turn++) {
+    if (turn) await roll(p);
+    await p.locator(".die").first().click();
+    await p.getByRole("button", { name: "Done", exact: true }).click();
+  }
+  const tray = p.locator(".tray");
+  for (const [kind, ms] of [
+    ["pictures", 2000],
+    ["word", 1000],
+  ] as const) {
+    await p.getByRole("button", { name: "Roll", exact: true }).click();
+    await expect(tray).toHaveAttribute("data-hold", kind);
+    const start = Date.now();
+    await p.keyboard.press("Space");
+    await tray.click({ position: { x: 16, y: 16 } });
+    await p.waitForTimeout(ms - 300);
+    await expect(tray).toHaveAttribute("data-hold", kind, { timeout: 100 });
+    await expect(p.locator(".docked,.arriving")).toHaveCount(0);
+    if (kind === "pictures")
+      await expect(tray.locator(".label")).toHaveCount(4);
+    else await expect(tray.locator(".revealed")).toHaveText(/SO|BUT/);
+    await expect(tray).not.toHaveAttribute("data-hold", kind);
+    expect(Date.now() - start).toBeGreaterThan(ms - 200);
+  }
+  await expect(p.locator(".action .docked")).toBeVisible();
 });

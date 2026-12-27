@@ -2,7 +2,11 @@ import { Component, createRef, type ReactNode } from "react";
 import type { Game } from "./engine";
 import { prefs, knock } from "./sound";
 
-type Props = { game: Game; children: ReactNode };
+type Props = {
+  stage: Game["phase"] | "pictures" | "word";
+  game: Game;
+  children: ReactNode;
+};
 type Origin = { box: DOMRect; inRow: boolean; node: HTMLElement };
 const ease = "cubic-bezier(.32,.02,.18,1)";
 const midX = (r: DOMRect) => r.x + r.width / 2;
@@ -73,7 +77,11 @@ export class TurnMotion extends Component<Props> {
   getSnapshotBeforeUpdate(prev: Props) {
     const before = prev.game,
       after = this.props.game;
-    if (prefs.reduced || before === after || !Element.prototype.animate)
+    if (
+      prefs.reduced ||
+      (before === after && prev.stage === this.props.stage) ||
+      !Element.prototype.animate
+    )
       return null;
     const root = this.board.current!;
     this.previousDock = root.querySelector(".docked")?.getBoundingClientRect();
@@ -146,7 +154,7 @@ export class TurnMotion extends Component<Props> {
     // Let the next Butso grow out of its roll control while the reserve clears.
     const placeholder = root.querySelector<HTMLElement>(".arriving");
     const roll = root.querySelector(".action .gold");
-    if (placeholder && roll && prev.game.phase !== "butsoRoll") {
+    if (placeholder && roll && prev.stage !== "butsoRoll") {
       const start = roll.getBoundingClientRect(),
         end = placeholder.getBoundingClientRect();
       const dx = midX(start) - midX(end),
@@ -180,9 +188,10 @@ export class TurnMotion extends Component<Props> {
         continue;
       }
       if (!origin) continue;
-      if (prev.game.phase === g.phase && prev.game.pick === g.pick) continue;
+      if (prev.stage === this.props.stage && prev.game.pick === g.pick)
+        continue;
       // Picture physics already ends at full grid size.
-      if (prev.game.phase === "roundRoll" && g.phase === "pick") continue;
+      if (prev.stage === "roundRoll" || this.props.stage === "word") continue;
       node.getAnimations().forEach((a) => a.cancel());
       const end = node.getBoundingClientRect();
       const dx = midX(origin.box) - midX(end),
@@ -198,8 +207,7 @@ export class TurnMotion extends Component<Props> {
         {
           duration: g.phase === "tell" ? 340 : 460,
           easing: ease,
-          delay:
-            prev.game.phase === "butsoRoll" && g.phase === "pick" ? 130 : 0,
+          delay: prev.stage === "word" ? 75 : 0,
           fill: "backwards",
         },
       );

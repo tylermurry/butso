@@ -130,17 +130,38 @@ export function Table({
   const [rolling, setRoll] = useState<Throw>(),
     control = useRef<Throw | undefined>(undefined);
   const pointer = useRef<{ x: number; y: number } | null>(null);
+  // Persist the physics result immediately. Only the presentation waits.
+  const [hold, setHold] = useState<"pictures" | "word" | null>(null);
+  const stage = hold ?? g.phase;
   const ended = g.phase === "finale";
   const roundRoll = g.phase === "roundRoll";
-  const but = g.phase === "butsoRoll",
-    can = but || g.phase === "roundRoll",
+  const but = stage === "butsoRoll" || stage === "word",
+    can = !hold && (but || roundRoll),
     tell = g.phase === "tell",
     player = seat(g);
   const [w, h] = bounds;
   const labels = prefs.labels;
   const positions = grid(w, h, g.tray.length, labels);
   const dock = useRef<HTMLDivElement>(null);
+  const word = useRef<HTMLDivElement>(null);
   const reveal = useRef<{ x: number; y: number; size: number } | null>(null);
+  useEffect(() => {
+    if (!hold || paused || ended) return;
+    const timer = window.setTimeout(
+      () => {
+        const rect = word.current?.getBoundingClientRect();
+        if (rect)
+          reveal.current = {
+            x: rect.x + rect.width / 2,
+            y: rect.y + rect.height / 2,
+            size: rect.width,
+          };
+        setHold(null);
+      },
+      hold === "pictures" ? 2000 : 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [hold, paused, ended]);
   // Measure the real prompt after layout, including the landscape side rail.
   // An inverse transform keeps the result exactly over the final physics frame.
   useLayoutEffect(() => {
@@ -156,17 +177,16 @@ export function Table({
       "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(0deg)";
     el.animate(
       [
-        { transform: start, offset: 0 },
-        { transform: start, offset: 0.24, easing: "cubic-bezier(.42,0,.2,1)" },
+        { transform: start, offset: 0, easing: "cubic-bezier(.42,0,.2,1)" },
         {
           transform: "translate(0,-3px) scale(1.07) rotate(-7deg)",
           offset: 0.88,
         },
         { transform: "translate(0,0) scale(1) rotate(-4deg)" },
       ],
-      { duration: 680, easing: "linear" },
+      { duration: 520, easing: "linear" },
     );
-  }, [g.link]);
+  }, [g.link, hold]);
 
   const ids = but ? [-1] : g.tray;
   const size = Math.min(w * 0.41, h * 0.46, 350);
@@ -199,14 +219,12 @@ export function Table({
     setRoll(undefined);
     if (but) {
       sound(v[0] % 2 ? "but" : "so");
-      const rect = tray.current?.getBoundingClientRect();
-      if (rect)
-        reveal.current = {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height * 0.61,
-          size,
-        };
-    } else knock(0.6);
+      setHold("word");
+    } else {
+      knock(0.6);
+      // The opening turn skips the Butso, so the pictures stay available.
+      if (g.row.length) setHold("pictures");
+    }
     send({ type: "settle", values: v });
   }
   useEffect(() => {
@@ -238,9 +256,9 @@ export function Table({
       release,
       () => setShake(true),
     );
-  }, [g.phase, paused]);
+  }, [stage, paused]);
   useEffect(() => {
-    if (paused) return;
+    if (paused || hold) return;
     function key(e: KeyboardEvent) {
       if (e.code === "Space" && can && !e.repeat) {
         e.preventDefault();
@@ -260,28 +278,33 @@ export function Table({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  const instruction = rolling
-    ? "Rolling…"
-    : can
-      ? shaking
-        ? but
-          ? "Shake the Butso!"
-          : "Shake to roll the dice!"
-        : but
-          ? "Roll the Butso"
-          : "Flick or tap to roll"
-      : tell
-        ? (g.link || "Once there was") + "…"
-        : (g.link ? g.link + "… " : "") + "Pick a die";
+  const instruction =
+    hold === "pictures"
+      ? "Picture dice settled"
+      : hold === "word"
+        ? g.link
+        : rolling
+          ? "Rolling…"
+          : can
+            ? shaking
+              ? but
+                ? "Shake the Butso!"
+                : "Shake to roll the dice!"
+              : but
+                ? "Roll the Butso"
+                : "Flick or tap to roll"
+            : tell
+              ? (g.link || "Once there was") + "…"
+              : (g.link ? g.link + "… " : "") + "Pick a die";
   const selected = g.tray.indexOf(g.pick);
   return (
-    <TurnMotion game={g}>
+    <TurnMotion game={g} stage={stage}>
       <header>
         <button
           className="round"
           aria-label="Menu"
           onClick={menu}
-          disabled={!!rolling || ended}
+          disabled={!!rolling || ended || !!hold}
         >
           <Menu />
         </button>
@@ -302,7 +325,7 @@ export function Table({
         <button
           className="round"
           aria-label="Undo"
-          disabled={!!rolling || ended}
+          disabled={!!rolling || ended || !!hold}
           onClick={undo}
         >
           <Undo2 />
@@ -322,7 +345,7 @@ export function Table({
                   : "")
             }
             onClick={() => card(id)}
-            disabled={!!rolling || ended}
+            disabled={!!rolling || ended || !!hold}
           >
             <CardTitle id={id} />
             <span>{cards[id].text}</span>
@@ -338,6 +361,7 @@ export function Table({
       </aside>
       <div
         ref={tray}
+        data-hold={hold ?? undefined}
         className={"tray " + (can ? "ready " : "") + (tell ? "tell" : "")}
         onPointerDown={(e) => {
           if (can && !rolling) {
@@ -393,16 +417,26 @@ export function Table({
             ))}
           </div>
         )}
-        {but && (
+        {hold === "word" ? (
           <div
-            className={
-              "special " +
-              (rolling ? (simple ? "toss" : "launching") : "arriving")
-            }
-            style={{ width: size, fontSize: size * 0.33 }}
+            ref={word}
+            className={"special revealed " + g.link}
+            style={{ width: size, fontSize: size * 0.35 }}
           >
-            SO<small>BUT</small>
+            {g.link}
           </div>
+        ) : (
+          but && (
+            <div
+              className={
+                "special " +
+                (rolling ? (simple ? "toss" : "launching") : "arriving")
+              }
+              style={{ width: size, fontSize: size * 0.33 }}
+            >
+              SO<small>BUT</small>
+            </div>
+          )
         )}
         {!but &&
           (!roundRoll || rolling) &&
@@ -446,6 +480,7 @@ export function Table({
             return (
               <button
                 key={d}
+                disabled={!!hold}
                 tabIndex={can ? -1 : 0}
                 className={
                   "die " +
@@ -453,7 +488,11 @@ export function Table({
                   (rolling ? (simple ? "toss" : "launching") : "")
                 }
                 aria-label={
-                  can ? "Roll dice" : faces[id].label + ", pick this die"
+                  can
+                    ? "Roll dice"
+                    : hold
+                      ? faces[id].label
+                      : faces[id].label + ", pick this die"
                 }
                 style={{
                   left: w / 2 + left,
@@ -494,7 +533,7 @@ export function Table({
             ))}
       </footer>
       <section className="action">
-        {g.link && (
+        {!hold && g.link && (
           <div
             ref={dock}
             role="img"
@@ -515,12 +554,12 @@ export function Table({
                   : "Tell your part of the story."}
           </span>
         )}
-        {ended ? (
+        {hold ? null : ended ? (
           <span>The end!</span>
         ) : roundRoll ? null : but ? (
           <button
             className="gold"
-            disabled={!!rolling || ended}
+            disabled={!!rolling || ended || !!hold}
             onClick={() => start()}
           >
             <Dices />

@@ -735,7 +735,7 @@ aside .card {
 .chosen .label {
   font-size: 1.15em;
 }
-.tray .special {
+.tray .special:not(.revealed) {
   top: 61%;
   left: 50%;
   rotate: -7deg;
@@ -1129,7 +1129,7 @@ footer {
 .tile {
   isolation: isolate;
 }
-.special.docked {
+.special:is(.docked, .revealed) {
   position: relative;
   inset: auto;
   transform: rotate(-4deg);
@@ -1151,11 +1151,11 @@ footer {
     0 0.19em #6a361d,
     0 0.28em 0.5em #0007;
 }
-.docked.BUT {
+:is(.docked, .revealed).BUT {
   background: #a43548;
 }
-.docked:before,
-.docked:after {
+:is(.docked, .revealed):before,
+:is(.docked, .revealed):after {
   content: "";
   height: 0.075em;
   width: 43%;
@@ -1163,7 +1163,7 @@ footer {
   background: currentColor;
   border-radius: 1em;
 }
-.docked.BUT:after {
+:is(.docked, .revealed).BUT:after {
   width: 1.33em;
   height: 0.12em;
   background: radial-gradient(circle, currentColor 46%, transparent 49%) 0 0 /
@@ -1295,4 +1295,16 @@ footer {
   translate: -50% -50%;
   visibility: hidden;
   pointer-events: none;
+}
+
+.tray .special.revealed {
+  position: absolute;
+  inset: 61% auto auto 50%;
+  translate: -50% -50%;
+  rotate: 0deg;
+  transform: none;
+  transition: none;
+}
+.tray[data-hold="pictures"] .label {
+  animation: none;
 }
